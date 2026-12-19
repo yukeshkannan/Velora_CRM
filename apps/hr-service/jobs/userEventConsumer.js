@@ -18,6 +18,8 @@ const startUserEventConsumer = () => {
     } catch (err) {
       console.error('[HR-Service] Error processing USER_EVENTS:', err.message);
     }
+  }).catch((err) => {
+    console.error('[HR-Service] Failed to subscribe to USER_EVENTS:', err.message);
   });
 };
 

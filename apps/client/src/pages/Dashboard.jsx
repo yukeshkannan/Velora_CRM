@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ActionCard from '../components/ActionCard';
 import ClientDashboard from './ClientDashboard';
 import EmployeeDashboard from './EmployeeDashboard';
 
@@ -29,7 +30,7 @@ const Dashboard = () => {
 
     useEffect(() => {
         if (user && user.role === 'Admin') {
-            fetchLiveAnalytics();
+            void fetchLiveAnalytics();
         }
     }, [user]);
 
@@ -477,7 +478,7 @@ const Dashboard = () => {
 };
 
 const KpiCard = ({ title, value, subtitle, badge, badgeStyle, icon, onClick }) => (
-    <div 
+    <ActionCard
         onClick={onClick}
         className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-slate-300 transition-all cursor-pointer flex flex-col justify-between relative group"
     >
@@ -497,7 +498,7 @@ const KpiCard = ({ title, value, subtitle, badge, badgeStyle, icon, onClick }) =
             <p className="text-xs font-bold text-slate-800 uppercase tracking-wider">{title}</p>
             <p className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">{subtitle}</p>
         </div>
-    </div>
+    </ActionCard>
 );
 
 export default Dashboard;

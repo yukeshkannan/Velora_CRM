@@ -85,7 +85,7 @@ const Layout = () => {
       }
     };
 
-    fetchNotifications();
+    void fetchNotifications();
     const interval = setInterval(fetchNotifications, 8000);
     return () => clearInterval(interval);
   }, [user, isClient]);
@@ -184,7 +184,7 @@ const Layout = () => {
                                                     toast.dismiss('switch-role');
                                                     if (res.success) {
                                                         toast.success(`Switched to ${p.label} View!`);
-                                                        navigate('/app/dashboard');
+                                                        void navigate('/app/dashboard');
                                                     }
                                                 }}
                                                 className={`w-full p-2.5 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
@@ -258,9 +258,18 @@ const Layout = () => {
                                             notifications.map((n) => (
                                                 <div 
                                                     key={n._id}
+                                                    role="button"
+                                                    tabIndex={0}
                                                     onClick={() => {
                                                         setIsOpen(false);
-                                                        navigate('/app/sales');
+                                                        void navigate('/app/sales');
+                                                    }}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter' || e.key === ' ') {
+                                                            e.preventDefault();
+                                                            setIsOpen(false);
+                                                            void navigate('/app/sales');
+                                                        }
                                                     }}
                                                     className="p-4 hover:bg-slate-50 transition-colors cursor-pointer space-y-1.5"
                                                 >
@@ -283,7 +292,7 @@ const Layout = () => {
                                         <button
                                             onClick={() => {
                                                 setIsOpen(false);
-                                                navigate('/app/sales');
+                                                void navigate('/app/sales');
                                             }}
                                             className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer border-none"
                                         >

@@ -118,7 +118,7 @@ exports.updateLeaveStatus = async (req, res) => {
             const attendanceStatus = isWFH ? 'Present' : (isHalfDay ? 'Half-Day' : 'Leave');
             const hoursLogged = isHalfDay ? 4.0 : 8.0;
 
-            const curr = new Date(start);
+            let curr = new Date(start);
             while (curr <= end) {
                 const dayStart = new Date(curr);
                 dayStart.setHours(0, 0, 0, 0);
@@ -146,7 +146,9 @@ exports.updateLeaveStatus = async (req, res) => {
                     await existingAtt.save();
                 }
 
-                curr.setDate(curr.getDate() + 1);
+                const nextDay = new Date(curr);
+                nextDay.setDate(nextDay.getDate() + 1);
+                curr = nextDay;
             }
         }
 

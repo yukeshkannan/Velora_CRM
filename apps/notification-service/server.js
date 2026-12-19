@@ -5,16 +5,17 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const initScheduledJobs = require('./jobs/checkOverdueTasks');
 const startEmailConsumer = require('./jobs/emailConsumer');
 
-const { correlationLogger } = require('../../packages/utils');
+const { correlationLogger, getCorsOptions } = require('../../packages/utils');
 
 // Load env vars
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
 
 // Middleware
 app.use(express.json());
-app.use(cors());
+app.use(cors(getCorsOptions()));
 app.use(correlationLogger('Notification-Service'));
 
 // Mount routers
@@ -24,7 +25,9 @@ app.use('/api/notifications', notificationRoutes);
 initScheduledJobs();
 
 // Start RabbitMQ Consumer
-startEmailConsumer();
+startEmailConsumer().catch((err) => {
+  console.error('[Notification-Service] Email consumer startup error:', err.message);
+});
 
 const PORT = process.env.PORT || 5005;
 

@@ -5,6 +5,7 @@ import axios from 'axios';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
+import { initGoogleAuthButton } from '../utils/googleAuthButton';
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -27,7 +28,7 @@ const Signup = () => {
       if (res.data.success) {
         const { token, user } = res.data.data;
         loginWithUserData(user, token);
-        navigate('/app');
+        void navigate('/app');
       } else {
         setError(res.data.message || 'Google Login failed');
         setIsLoading(false);
@@ -38,57 +39,11 @@ const Signup = () => {
     }
   };
 
-  useEffect(() => {
-    let interval = null;
-
-    const renderGoogleButton = () => {
-      const targetDiv = document.getElementById("googleSignUpDiv");
-      if (!window.google?.accounts?.id || !targetDiv) return;
-
-      if (!window.__googleSignupInitialized) {
-        window.__googleSignupInitialized = true;
-        const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "301285732578-k89hrdj36qar35g0ddgmc5e0sgluuejs.apps.googleusercontent.com";
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: handleGoogleSuccess,
-          auto_select: false
-        });
-      }
-
-      targetDiv.innerHTML = "";
-      window.google.accounts.id.renderButton(
-        targetDiv,
-        { 
-          theme: "outline", 
-          size: "large", 
-          width: 320, 
-          text: "continue_with", 
-          shape: "rectangular"
-        }
-      );
-
-      if (interval) {
-        clearInterval(interval);
-        interval = null;
-      }
-    };
-
-    renderGoogleButton();
-    interval = setInterval(() => {
-      if (window.google?.accounts?.id) {
-        renderGoogleButton();
-      }
-    }, 500);
-
-    const timeout = setTimeout(() => {
-      if (interval) clearInterval(interval);
-    }, 4000);
-
-    return () => {
-      if (interval) clearInterval(interval);
-      clearTimeout(timeout);
-    };
-  }, []);
+  useEffect(() => initGoogleAuthButton({
+    elementId: 'googleSignUpDiv',
+    initFlagKey: '__googleSignupInitialized',
+    onSuccess: handleGoogleSuccess
+  }), []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -103,9 +58,9 @@ const Signup = () => {
         await axios.post('/api/auth/register', formData);
         const loginRes = await login(formData.email, formData.password);
         if (loginRes.success) {
-            navigate('/app');
+            void navigate('/app');
         } else {
-            navigate('/login');
+            void navigate('/login');
         }
     } catch (err) {
         setError(err.response?.data?.message || 'Registration failed');
@@ -178,8 +133,9 @@ const Signup = () => {
             
             {/* Email */}
             <div>
-              <label className="text-[11px] font-semibold text-slate-700 mb-1 block">Work Email</label>
+              <label htmlFor="signup-email" className="text-[11px] font-semibold text-slate-700 mb-1 block">Work Email</label>
               <input 
+                id="signup-email"
                 name="email"
                 type="email" 
                 value={formData.email}
@@ -192,8 +148,9 @@ const Signup = () => {
 
             {/* Name */}
             <div>
-              <label className="text-[11px] font-semibold text-slate-700 mb-1 block">Full Name</label>
+              <label htmlFor="signup-name" className="text-[11px] font-semibold text-slate-700 mb-1 block">Full Name</label>
               <input 
+                id="signup-name"
                 name="name"
                 type="text" 
                 value={formData.name}
@@ -206,8 +163,9 @@ const Signup = () => {
 
             {/* Organization */}
             <div>
-              <label className="text-[11px] font-semibold text-slate-700 mb-1 block">Organization Name</label>
+              <label htmlFor="signup-org" className="text-[11px] font-semibold text-slate-700 mb-1 block">Organization Name</label>
               <input 
+                id="signup-org"
                 name="department" 
                 type="text" 
                 value={formData.department}
@@ -219,9 +177,10 @@ const Signup = () => {
             
             {/* Password */}
             <div>
-              <label className="text-[11px] font-semibold text-slate-700 mb-1 block">Password</label>
+              <label htmlFor="signup-password" className="text-[11px] font-semibold text-slate-700 mb-1 block">Password</label>
               <div className="relative">
                 <input 
+                  id="signup-password"
                   name="password"
                   type={showPassword ? "text" : "password"} 
                   value={formData.password}

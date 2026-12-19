@@ -218,10 +218,11 @@ const BookingModal = ({ isOpen, onClose, user, contactId }) => {
                                             </div>
                                             <div className="grid grid-cols-2 gap-6">
                                                 <div className="space-y-3">
-                                                    <label className="text-[10px] font-black uppercase tracking-widest text-stone-400">Preferred Date</label>
+                                                    <label htmlFor="booking-preferred-date" className="text-[10px] font-black uppercase tracking-widest text-stone-400">Preferred Date</label>
                                                     <div className="relative">
                                                         <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={18} />
                                                         <input 
+                                                            id="booking-preferred-date"
                                                             type="date" 
                                                             min={new Date().toISOString().split('T')[0]}
                                                             className="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-stone-100 focus:border-amber-600 outline-none font-bold text-stone-900"
@@ -230,10 +231,11 @@ const BookingModal = ({ isOpen, onClose, user, contactId }) => {
                                                     </div>
                                                 </div>
                                                 <div className="space-y-3">
-                                                    <label className="text-[10px] font-black uppercase tracking-widest text-stone-400">Available Time</label>
+                                                    <label htmlFor="booking-available-time" className="text-[10px] font-black uppercase tracking-widest text-stone-400">Available Time</label>
                                                     <div className="relative">
                                                         <Clock className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={18} />
                                                         <select 
+                                                            id="booking-available-time"
                                                             className="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-stone-100 focus:border-amber-600 outline-none font-bold text-stone-900 appearance-none bg-white"
                                                             onChange={(e) => setFormData({...formData, preferredTime: e.target.value})}
                                                         >

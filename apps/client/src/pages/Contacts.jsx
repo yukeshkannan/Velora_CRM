@@ -29,7 +29,7 @@ const Contacts = () => {
   const statusOptions = ['New', 'Contacted', 'Qualified', 'Customer', 'Lost'];
 
   useEffect(() => {
-    fetchContacts();
+    void fetchContacts();
   }, []);
 
   const fetchContacts = async () => {
@@ -82,7 +82,7 @@ const Contacts = () => {
       }
       
       handleCloseDrawer();
-      fetchContacts(); 
+      void fetchContacts(); 
     } catch (err) {
       toast.error(err.response?.data?.message || 'Operation failed');
     }
@@ -255,8 +255,9 @@ const Contacts = () => {
                   <div className="flex-1 overflow-y-auto p-6">
                       <form id="contactForm" onSubmit={handleSubmit} className="space-y-4">
                           <div>
-                              <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Name <span className="text-rose-500">*</span></label>
+                              <label htmlFor="contact-name" className="block text-xs font-bold text-slate-700 mb-1.5">Full Name <span className="text-rose-500">*</span></label>
                               <input 
+                                  id="contact-name"
                                   required 
                                   type="text" 
                                   name="name" 
@@ -268,8 +269,9 @@ const Contacts = () => {
                           </div>
 
                           <div>
-                              <label className="block text-xs font-bold text-slate-700 mb-1.5">Email <span className="text-rose-500">*</span></label>
+                              <label htmlFor="contact-email" className="block text-xs font-bold text-slate-700 mb-1.5">Email <span className="text-rose-500">*</span></label>
                               <input 
+                                  id="contact-email"
                                   required 
                                   type="email" 
                                   name="email" 
@@ -282,8 +284,9 @@ const Contacts = () => {
 
                            <div className="grid grid-cols-2 gap-3">
                               <div>
-                                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Phone</label>
+                                  <label htmlFor="contact-phone" className="block text-xs font-bold text-slate-700 mb-1.5">Phone</label>
                                   <input 
+                                      id="contact-phone"
                                       type="text" 
                                       name="phone" 
                                       value={formData.phone} 
@@ -293,8 +296,9 @@ const Contacts = () => {
                                   />
                               </div>
                               <div>
-                                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Company</label>
+                                  <label htmlFor="contact-company" className="block text-xs font-bold text-slate-700 mb-1.5">Company</label>
                                   <input 
+                                      id="contact-company"
                                       type="text" 
                                       name="company" 
                                       value={formData.company} 
@@ -306,8 +310,9 @@ const Contacts = () => {
                           </div>
 
                           <div>
-                              <label className="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+                              <label htmlFor="contact-status" className="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
                               <select 
+                                  id="contact-status"
                                   name="status" 
                                   value={formData.status} 
                                   onChange={handleChange}

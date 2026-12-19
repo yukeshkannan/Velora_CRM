@@ -6,6 +6,7 @@ import { ArrowRight, Eye, EyeOff, X, CheckCircle2, Headphones, AlertCircle } fro
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
+import { initGoogleAuthButton } from '../utils/googleAuthButton';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -32,7 +33,7 @@ const Login = () => {
       if (res.data.success) {
         const { token, user } = res.data.data;
         loginWithUserData(user, token);
-        navigate('/app/dashboard', { replace: true });
+        void navigate('/app/dashboard', { replace: true });
       } else {
         setError(res.data.message || 'Google Login failed');
         setIsLoading(false);
@@ -43,57 +44,11 @@ const Login = () => {
     }
   };
 
-  useEffect(() => {
-    let interval = null;
-
-    const renderGoogleButton = () => {
-      const targetDiv = document.getElementById("googleSignInDiv");
-      if (!window.google?.accounts?.id || !targetDiv) return;
-
-      if (!window.__googleLoginInitialized) {
-        window.__googleLoginInitialized = true;
-        const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "301285732578-k89hrdj36qar35g0ddgmc5e0sgluuejs.apps.googleusercontent.com";
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: handleGoogleSuccess,
-          auto_select: false
-        });
-      }
-
-      targetDiv.innerHTML = "";
-      window.google.accounts.id.renderButton(
-        targetDiv,
-        { 
-          theme: "outline", 
-          size: "large", 
-          width: 320, 
-          text: "continue_with", 
-          shape: "rectangular"
-        }
-      );
-
-      if (interval) {
-        clearInterval(interval);
-        interval = null;
-      }
-    };
-
-    renderGoogleButton();
-    interval = setInterval(() => {
-      if (window.google?.accounts?.id) {
-        renderGoogleButton();
-      }
-    }, 500);
-
-    const timeout = setTimeout(() => {
-      if (interval) clearInterval(interval);
-    }, 4000);
-
-    return () => {
-      if (interval) clearInterval(interval);
-      clearTimeout(timeout);
-    };
-  }, []);
+  useEffect(() => initGoogleAuthButton({
+    elementId: 'googleSignInDiv',
+    initFlagKey: '__googleLoginInitialized',
+    onSuccess: handleGoogleSuccess
+  }), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -104,7 +59,7 @@ const Login = () => {
     
     if (result.success) {
       toast.success('Login successful!');
-      navigate('/app/dashboard', { replace: true });
+      void navigate('/app/dashboard', { replace: true });
     } else {
       const errMsg = result.message || 'Incorrect email or password. Please try again.';
       setError(errMsg);
@@ -134,7 +89,7 @@ const Login = () => {
 
     if (result.success) {
       toast.success(`Signed in as ${role}!`);
-      navigate('/app/dashboard', { replace: true });
+      void navigate('/app/dashboard', { replace: true });
     } else {
       const errMsg = result.message || 'Demo authentication failed';
       setError(errMsg);
@@ -208,8 +163,9 @@ const Login = () => {
                       ) : (
                             <form onSubmit={handleSupportSubmit} className="space-y-4 text-left">
                               <div>
-                                  <label className="text-xs font-semibold text-slate-700 mb-1 block">Your Name</label>
+                                  <label htmlFor="login-support-name" className="text-xs font-semibold text-slate-700 mb-1 block">Your Name</label>
                                   <input 
+                                    id="login-support-name"
                                     required
                                     type="text" 
                                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 font-medium transition-all text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs"
@@ -219,8 +175,9 @@ const Login = () => {
                                   />
                               </div>
                               <div>
-                                  <label className="text-xs font-semibold text-slate-700 mb-1 block">Contact Email</label>
+                                  <label htmlFor="login-support-email" className="text-xs font-semibold text-slate-700 mb-1 block">Contact Email</label>
                                   <input 
+                                    id="login-support-email"
                                     required
                                     type="email" 
                                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 font-medium transition-all text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs"
@@ -230,8 +187,9 @@ const Login = () => {
                                   />
                               </div>
                               <div>
-                                  <label className="text-xs font-semibold text-slate-700 mb-1 block">Issue Description</label>
+                                  <label htmlFor="login-support-desc" className="text-xs font-semibold text-slate-700 mb-1 block">Issue Description</label>
                                   <textarea 
+                                    id="login-support-desc"
                                     required
                                     rows={3}
                                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 font-medium transition-all text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 resize-none shadow-2xs"
@@ -363,8 +321,9 @@ const Login = () => {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-700 mb-1 block">Work Email</label>
+              <label htmlFor="login-work-email" className="text-[11px] font-semibold text-slate-700 mb-1 block">Work Email</label>
               <input 
+                id="login-work-email"
                 type="email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -376,10 +335,11 @@ const Login = () => {
             
             <div>
               <div className="mb-1">
-                <label className="text-[11px] font-semibold text-slate-700">Password</label>
+                <label htmlFor="login-password" className="text-[11px] font-semibold text-slate-700">Password</label>
               </div>
               <div className="relative">
                 <input 
+                  id="login-password"
                   type={showPassword ? "text" : "password"} 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

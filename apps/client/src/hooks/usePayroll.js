@@ -37,12 +37,12 @@ export const usePayroll = () => {
 
         if (isPayrollManager) {
             setActiveTab('generate');
-            fetchEmployees();
-            fetchAllPayrolls();
+            void fetchEmployees();
+            void fetchAllPayrolls();
         } else {
             setActiveTab('payslips');
         }
-        fetchMyPayroll();
+        void fetchMyPayroll();
     }, [user?.id, user?.role]);
 
     useEffect(() => {
@@ -223,10 +223,10 @@ export const usePayroll = () => {
             setModalError('');
             setAdjustEmployee(null);
             setGeneratingId(null);
-            fetchAllPayrolls();
+            void fetchAllPayrolls();
             
             if ((user.id || user._id) === targetUserId) {
-                fetchMyPayroll(); 
+                void fetchMyPayroll(); 
             }
         } catch (err) {
             console.error("Generate Payroll Error:", err);
@@ -262,6 +262,8 @@ export const usePayroll = () => {
             setNotification({ type: 'success', message: 'Preparing PDF engine...' });
             const script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+            script.integrity = 'sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==';
+            script.crossOrigin = 'anonymous';
             script.async = true;
             document.body.appendChild(script);
             await new Promise((resolve) => {

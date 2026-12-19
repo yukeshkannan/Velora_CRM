@@ -5,6 +5,24 @@ import { toast } from 'react-hot-toast';
 import { User, Lock, Save, LogOut, Shield, ChevronRight, Camera, AlertCircle, Loader2, Eye, EyeOff, CheckCircle2, Building2, Briefcase, Mail, X, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+const AvatarTrigger = ({ profilePic, onPreview, className, children }) => (
+    <div
+        role="button"
+        tabIndex={profilePic ? 0 : -1}
+        onClick={() => profilePic && onPreview(profilePic)}
+        onKeyDown={(e) => {
+            if (profilePic && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                onPreview(profilePic);
+            }
+        }}
+        className={className}
+        title={profilePic ? "Click to view full image" : ""}
+    >
+        {children}
+    </div>
+);
+
 const Settings = () => {
     const { user, logout, checkAuth, updateUserState } = useAuth();
     const navigate = useNavigate();
@@ -165,17 +183,17 @@ const Settings = () => {
                         
                         {/* Profile Brief Header */}
                         <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
-                            <div 
-                                onClick={() => profileData.profilePic && setPreviewImage(profileData.profilePic)}
+                            <AvatarTrigger
+                                profilePic={profileData.profilePic}
+                                onPreview={setPreviewImage}
                                 className={`w-14 h-14 rounded-2xl bg-slate-900 text-white font-black text-xl flex items-center justify-center overflow-hidden shrink-0 shadow-2xs border border-slate-800 ${profileData.profilePic ? 'cursor-pointer hover:opacity-90 transition-all' : ''}`}
-                                title={profileData.profilePic ? "Click to view full image" : ""}
                             >
                                 {profileData.profilePic ? (
                                     <img src={profileData.profilePic} alt="Profile" className="w-full h-full object-cover" />
                                 ) : (
                                     profileData.name?.charAt(0) || 'U'
                                 )}
-                            </div>
+                            </AvatarTrigger>
                             <div className="min-w-0">
                                 <h3 className="font-extrabold text-slate-900 text-base truncate">{user?.name}</h3>
                                 <p className="text-slate-400 text-xs font-medium truncate mt-0.5">{user?.email}</p>
@@ -255,10 +273,10 @@ const Settings = () => {
                                 {/* Avatar Upload Section */}
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80">
                                     <div className="relative shrink-0">
-                                        <div 
-                                            onClick={() => profileData.profilePic && setPreviewImage(profileData.profilePic)}
+                                        <AvatarTrigger
+                                            profilePic={profileData.profilePic}
+                                            onPreview={setPreviewImage}
                                             className={`w-20 h-20 rounded-2xl bg-slate-900 text-white font-black text-2xl flex items-center justify-center overflow-hidden border-2 border-white shadow-md ${profileData.profilePic ? 'cursor-pointer hover:opacity-90 transition-all' : ''}`}
-                                            title={profileData.profilePic ? "Click to view full image" : ""}
                                         >
                                             {uploading ? (
                                                 <Loader2 size={24} className="animate-spin text-white" />
@@ -267,7 +285,7 @@ const Settings = () => {
                                             ) : (
                                                 profileData.name?.charAt(0) || 'U'
                                             )}
-                                        </div>
+                                        </AvatarTrigger>
                                         <button 
                                             onClick={() => fileInputRef.current?.click()}
                                             disabled={uploading}
@@ -304,8 +322,9 @@ const Settings = () => {
                                 <form onSubmit={handleProfileUpdate} className="space-y-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                         <div>
-                                            <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Name <span className="text-rose-500">*</span></label>
+                                            <label htmlFor="settings-full-name" className="block text-xs font-bold text-slate-700 mb-1.5">Full Name <span className="text-rose-500">*</span></label>
                                             <input 
+                                                id="settings-full-name"
                                                 required
                                                 type="text" 
                                                 value={profileData.name} 
@@ -314,8 +333,9 @@ const Settings = () => {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
+                                            <label htmlFor="settings-email" className="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
                                             <input 
+                                                id="settings-email"
                                                 disabled
                                                 type="email" 
                                                 value={profileData.email} 
@@ -327,8 +347,9 @@ const Settings = () => {
                                     {!isClient && (
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                             <div>
-                                                <label className="block text-xs font-bold text-slate-700 mb-1.5">Designation</label>
+                                                <label htmlFor="settings-designation" className="block text-xs font-bold text-slate-700 mb-1.5">Designation</label>
                                                 <input 
+                                                    id="settings-designation"
                                                     type="text" 
                                                     value={profileData.designation} 
                                                     onChange={(e) => setProfileData({...profileData, designation: e.target.value})}
@@ -336,8 +357,9 @@ const Settings = () => {
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-bold text-slate-700 mb-1.5">Department</label>
+                                                <label htmlFor="settings-department" className="block text-xs font-bold text-slate-700 mb-1.5">Department</label>
                                                 <input 
+                                                    id="settings-department"
                                                     type="text" 
                                                     value={profileData.department} 
                                                     onChange={(e) => setProfileData({...profileData, department: e.target.value})}
@@ -370,9 +392,10 @@ const Settings = () => {
 
                                 <form onSubmit={handlePasswordUpdate} className="space-y-6 max-w-lg">
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">New Password <span className="text-rose-500">*</span></label>
+                                        <label htmlFor="settings-new-password" className="block text-xs font-bold text-slate-700 mb-1.5">New Password <span className="text-rose-500">*</span></label>
                                         <div className="relative">
                                             <input 
+                                                id="settings-new-password"
                                                 required
                                                 type={showNewPassword ? "text" : "password"} 
                                                 value={passData.newPassword}
@@ -391,9 +414,10 @@ const Settings = () => {
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Confirm New Password <span className="text-rose-500">*</span></label>
+                                        <label htmlFor="settings-confirm-password" className="block text-xs font-bold text-slate-700 mb-1.5">Confirm New Password <span className="text-rose-500">*</span></label>
                                         <div className="relative">
                                             <input 
+                                                id="settings-confirm-password"
                                                 required
                                                 type={showConfirmPassword ? "text" : "password"} 
                                                 value={passData.confirmPassword}
@@ -437,10 +461,12 @@ const Settings = () => {
             {/* Image Preview Lightbox Modal */}
             {previewImage && (
                 <div 
+                    role="presentation"
                     className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 transition-all"
                     onClick={() => setPreviewImage(null)}
                 >
                     <div 
+                        role="presentation"
                         className="relative bg-white p-4 rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-150"
                         onClick={(e) => e.stopPropagation()}
                     >

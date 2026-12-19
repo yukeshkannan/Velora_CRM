@@ -59,7 +59,7 @@ const Calendar = () => {
     });
 
     useEffect(() => {
-        fetchData();
+        void fetchData();
     }, []);
 
     const fetchData = async () => {
@@ -165,7 +165,7 @@ const Calendar = () => {
             if (!payload.assignedTo) payload.assignedTo = user?.id || user?._id;
 
             // Combine Date and Time
-            let hh = parseInt(payload.hour);
+            let hh = Number.parseInt(payload.hour, 10);
             if (payload.period === 'PM' && hh < 12) hh += 12;
             if (payload.period === 'AM' && hh === 12) hh = 0;
             const hhStr = String(hh).padStart(2, '0');
@@ -195,7 +195,7 @@ const Calendar = () => {
                 assignedTo: ''
             });
             toast.success("Task created successfully!");
-            fetchData();
+            void fetchData();
         } catch (err) {
             console.error("Failed to create task", err);
             toast.error(err.response?.data?.message || "Failed to create task");
@@ -250,7 +250,7 @@ const Calendar = () => {
         e.preventDefault();
         try {
             setLoading(true);
-            let hh = parseInt(editEventData.hour);
+            let hh = Number.parseInt(editEventData.hour, 10);
             if (editEventData.period === 'PM' && hh < 12) hh += 12;
             if (editEventData.period === 'AM' && hh === 12) hh = 0;
             const hhStr = String(hh).padStart(2, '0');
@@ -269,7 +269,7 @@ const Calendar = () => {
             toast.success("Task updated successfully");
             setIsEditingEvent(false);
             setSelectedEvent(null);
-            fetchData();
+            void fetchData();
         } catch (err) {
             console.error("Failed to update task", err);
             toast.error(err.response?.data?.message || "Failed to update task");
@@ -290,7 +290,7 @@ const Calendar = () => {
             setIsEditingEvent(false);
             setSelectedEvent(null);
             setShowDeleteConfirm(null);
-            fetchData();
+            void fetchData();
         } catch (err) {
             console.error("Failed to delete task", err);
             toast.error(err.response?.data?.message || "Failed to delete task");
@@ -564,9 +564,10 @@ const Calendar = () => {
 
                             <form onSubmit={handleSaveEvent} className="p-8 space-y-4">
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Task Title *</label>
+                                    <label htmlFor="create-task-title" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Task Title *</label>
                                     <input 
-                                        required autoFocus type="text" 
+                                        id="create-task-title"
+                                        required type="text" 
                                         value={newEventData.title}
                                         onChange={e => setNewEventData({...newEventData, title: e.target.value})}
                                         placeholder="e.g. Call Client about Proposal"
@@ -576,9 +577,10 @@ const Calendar = () => {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Type</label>
+                                        <label htmlFor="create-task-type" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Type</label>
                                         <div className="relative">
                                             <select 
+                                                id="create-task-type"
                                                 value={newEventData.type}
                                                 onChange={e => setNewEventData({...newEventData, type: e.target.value})}
                                                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 appearance-none font-semibold text-stone-900 bg-white text-sm"
@@ -591,9 +593,10 @@ const Calendar = () => {
                                         </div>
                                     </div>
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Priority</label>
+                                        <label htmlFor="create-task-priority" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Priority</label>
                                         <div className="relative">
                                             <select 
+                                                id="create-task-priority"
                                                 value={newEventData.priority}
                                                 onChange={e => setNewEventData({...newEventData, priority: e.target.value})}
                                                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 appearance-none font-semibold text-stone-900 bg-white text-sm"
@@ -609,8 +612,9 @@ const Calendar = () => {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Date *</label>
+                                        <label htmlFor="create-task-due-date" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Date *</label>
                                         <input 
+                                            id="create-task-due-date"
                                             required type="date" 
                                             min={new Date().toISOString().split('T')[0]}
                                             value={newEventData.dueDate}
@@ -619,9 +623,11 @@ const Calendar = () => {
                                         />
                                     </div>
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Time *</label>
+                                        <label htmlFor="create-task-due-hour" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Time *</label>
                                         <div className="flex gap-1">
                                             <select 
+                                                id="create-task-due-hour"
+                                                aria-label="Due hour"
                                                 value={newEventData.hour}
                                                 onChange={e => setNewEventData({...newEventData, hour: e.target.value})}
                                                 className="w-full px-2 py-2 rounded-xl border border-stone-200 outline-none focus:border-amber-600 bg-white font-semibold text-stone-900 text-xs"
@@ -629,6 +635,7 @@ const Calendar = () => {
                                                 {['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map(h => <option key={h} value={h}>{h}</option>)}
                                             </select>
                                             <select 
+                                                aria-label="Due minute"
                                                 value={newEventData.minute}
                                                 onChange={e => setNewEventData({...newEventData, minute: e.target.value})}
                                                 className="w-full px-2 py-2 rounded-xl border border-stone-200 outline-none focus:border-amber-600 bg-white font-semibold text-stone-900 text-xs"
@@ -636,6 +643,7 @@ const Calendar = () => {
                                                 {['00', '15', '30', '45'].map(m => <option key={m} value={m}>{m}</option>)}
                                             </select>
                                             <select 
+                                                aria-label="Due period"
                                                 value={newEventData.period}
                                                 onChange={e => setNewEventData({...newEventData, period: e.target.value})}
                                                 className="w-full px-2 py-2 rounded-xl border border-stone-200 outline-none focus:border-amber-600 bg-white font-semibold text-stone-900 text-xs"
@@ -647,9 +655,10 @@ const Calendar = () => {
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Contact / Client</label>
+                                    <label htmlFor="create-task-contact" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Contact / Client</label>
                                     <div className="relative">
                                         <select 
+                                            id="create-task-contact"
                                             value={newEventData.contactId}
                                             onChange={e => setNewEventData({...newEventData, contactId: e.target.value})}
                                             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 appearance-none font-semibold text-stone-900 bg-white text-sm"
@@ -664,9 +673,10 @@ const Calendar = () => {
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Assigned To</label>
+                                    <label htmlFor="create-task-assigned" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Assigned To</label>
                                     <div className="relative">
                                         <select 
+                                            id="create-task-assigned"
                                             value={newEventData.assignedTo}
                                             onChange={e => setNewEventData({...newEventData, assignedTo: e.target.value})}
                                             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 appearance-none font-semibold text-stone-900 bg-white text-sm"
@@ -685,8 +695,9 @@ const Calendar = () => {
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Notes / Description</label>
+                                    <label htmlFor="create-task-notes" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Notes / Description</label>
                                     <textarea 
+                                        id="create-task-notes"
                                         rows="3"
                                         value={newEventData.description}
                                         onChange={e => setNewEventData({...newEventData, description: e.target.value})}
@@ -736,8 +747,9 @@ const Calendar = () => {
                             {isEditingEvent ? (
                                 <form onSubmit={handleUpdateEvent} className="p-8 space-y-4">
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Task Title *</label>
+                                        <label htmlFor="edit-task-title" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Task Title *</label>
                                         <input 
+                                            id="edit-task-title"
                                             required type="text" 
                                             value={editEventData.title}
                                             onChange={e => setEditEventData({...editEventData, title: e.target.value})}
@@ -747,8 +759,9 @@ const Calendar = () => {
 
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Date *</label>
+                                            <label htmlFor="edit-task-due-date" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Date *</label>
                                             <input 
+                                                id="edit-task-due-date"
                                                 required type="date" 
                                                 min={new Date().toISOString().split('T')[0]}
                                                 value={editEventData.dueDate}
@@ -757,9 +770,11 @@ const Calendar = () => {
                                             />
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Time *</label>
+                                            <label htmlFor="edit-task-due-hour" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due Time *</label>
                                             <div className="flex gap-1">
                                                 <select 
+                                                    id="edit-task-due-hour"
+                                                    aria-label="Edit due hour"
                                                     value={editEventData.hour}
                                                     onChange={e => setEditEventData({...editEventData, hour: e.target.value})}
                                                     className="w-full px-2 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 bg-white font-semibold text-stone-900 text-xs"
@@ -767,6 +782,7 @@ const Calendar = () => {
                                                     {['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map(h => <option key={h} value={h}>{h}</option>)}
                                                 </select>
                                                 <select 
+                                                    aria-label="Edit due minute"
                                                     value={editEventData.minute}
                                                     onChange={e => setEditEventData({...editEventData, minute: e.target.value})}
                                                     className="w-full px-2 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 bg-white font-semibold text-stone-900 text-xs"
@@ -774,6 +790,7 @@ const Calendar = () => {
                                                     {['00', '15', '30', '45'].map(m => <option key={m} value={m}>{m}</option>)}
                                                 </select>
                                                 <select 
+                                                    aria-label="Edit due period"
                                                     value={editEventData.period}
                                                     onChange={e => setEditEventData({...editEventData, period: e.target.value})}
                                                     className="w-full px-2 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 bg-white font-semibold text-stone-900 text-xs"
@@ -786,8 +803,9 @@ const Calendar = () => {
 
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Contact / Client</label>
+                                            <label htmlFor="edit-task-contact" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Contact / Client</label>
                                             <select 
+                                                id="edit-task-contact"
                                                 value={editEventData.contactId}
                                                 onChange={e => setEditEventData({...editEventData, contactId: e.target.value})}
                                                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 font-semibold text-stone-900 bg-white text-sm"
@@ -797,8 +815,9 @@ const Calendar = () => {
                                             </select>
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Assignee</label>
+                                            <label htmlFor="edit-task-assigned" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Assignee</label>
                                             <select 
+                                                id="edit-task-assigned"
                                                 value={editEventData.assignedTo}
                                                 onChange={e => setEditEventData({...editEventData, assignedTo: e.target.value})}
                                                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 font-semibold text-stone-900 bg-white text-sm"
@@ -815,8 +834,9 @@ const Calendar = () => {
 
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Priority</label>
+                                            <label htmlFor="edit-task-priority" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Priority</label>
                                             <select 
+                                                id="edit-task-priority"
                                                 value={editEventData.priority}
                                                 onChange={e => setEditEventData({...editEventData, priority: e.target.value})}
                                                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 font-semibold text-stone-900 bg-white text-sm"
@@ -825,8 +845,9 @@ const Calendar = () => {
                                             </select>
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Status</label>
+                                            <label htmlFor="edit-task-status" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Status</label>
                                             <select 
+                                                id="edit-task-status"
                                                 value={editEventData.status}
                                                 onChange={e => setEditEventData({...editEventData, status: e.target.value})}
                                                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-amber-600 font-semibold text-stone-900 bg-white text-sm"
@@ -837,8 +858,9 @@ const Calendar = () => {
                                     </div>
 
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Notes / Description</label>
+                                        <label htmlFor="edit-task-notes" className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Notes / Description</label>
                                         <textarea 
+                                            id="edit-task-notes"
                                             rows="3"
                                             value={editEventData.description}
                                             onChange={e => setEditEventData({...editEventData, description: e.target.value})}
@@ -857,19 +879,19 @@ const Calendar = () => {
                             ) : (
                                 <div className="p-8 space-y-6">
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Title</label>
+                                        <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Title</span>
                                         <p className="text-base font-bold text-stone-900 leading-snug">{selectedEvent.title}</p>
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due / Target Date</label>
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Due / Target Date</span>
                                             <p className="text-sm font-semibold text-stone-800">
                                                 {new Date(selectedEvent.start).toLocaleDateString()}
                                             </p>
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Status / Stage</label>
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Status / Stage</span>
                                             <p className="text-sm font-semibold text-stone-800">
                                                 {selectedEvent.status || selectedEvent.stage || 'N/A'}
                                             </p>
@@ -878,11 +900,11 @@ const Calendar = () => {
 
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Contact / Client</label>
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Contact / Client</span>
                                             <p className="text-sm font-semibold text-stone-800">{selectedEvent.contact || 'N/A'}</p>
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Assigned Team/Staff</label>
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Assigned Team/Staff</span>
                                             <p className="text-sm font-semibold text-stone-800">{selectedEvent.assignedTo || 'N/A'}</p>
                                         </div>
                                     </div>
@@ -890,7 +912,7 @@ const Calendar = () => {
                                     {selectedEvent.type === 'task' && (
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1">
-                                                <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Task Type</label>
+                                                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Task Type</span>
                                                 <div>
                                                     <span className="px-2.5 py-1 rounded-lg bg-stone-100 border border-stone-200 text-stone-800 text-xs font-bold inline-block">
                                                         {selectedEvent.taskType || 'Call'}
@@ -898,7 +920,7 @@ const Calendar = () => {
                                                 </div>
                                             </div>
                                             <div className="space-y-1">
-                                                <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Priority</label>
+                                                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Priority</span>
                                                 <div>
                                                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold border inline-block ${
                                                         selectedEvent.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' :
@@ -914,20 +936,20 @@ const Calendar = () => {
 
                                     {selectedEvent.type === 'opportunity' && selectedEvent.amount && (
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Sales Contract Value</label>
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Sales Contract Value</span>
                                             <p className="text-sm font-bold text-indigo-600">₹{selectedEvent.amount.toLocaleString()}</p>
                                         </div>
                                     )}
 
                                     {selectedEvent.type === 'invoice' && selectedEvent.totalAmount && (
                                         <div className="space-y-1">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Invoice Total</label>
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Invoice Total</span>
                                             <p className="text-sm font-bold text-emerald-600">₹{selectedEvent.totalAmount.toLocaleString()}</p>
                                         </div>
                                     )}
 
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Notes / Description</label>
+                                        <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Notes / Description</span>
                                         <p className="text-xs font-semibold text-stone-500 bg-stone-50 p-4 rounded-xl border border-stone-100 leading-relaxed max-h-[120px] overflow-y-auto">
                                             {selectedEvent.description || 'No description provided.'}
                                         </p>
@@ -935,7 +957,7 @@ const Calendar = () => {
 
                                     {selectedEvent.type === 'task' && (
                                         <div className="space-y-2 mt-4 pt-4 border-t border-stone-100">
-                                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Update Task Status</label>
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Update Task Status</span>
                                             <div className="flex gap-2">
                                                 {['Pending', 'In Progress', 'Completed'].map(status => (
                                                     <button
@@ -946,7 +968,7 @@ const Calendar = () => {
                                                                 await axios.put(`/api/tasks/${selectedEvent.id}`, { status });
                                                                 toast.success(`Task marked as ${status}`);
                                                                 setSelectedEvent(prev => ({ ...prev, status }));
-                                                                fetchData();
+                                                                void fetchData();
                                                             } catch (err) {
                                                                 console.error("Failed to update task status", err);
                                                                 toast.error(err.response?.data?.message || "Failed to update status");

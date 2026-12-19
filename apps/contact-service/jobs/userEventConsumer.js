@@ -30,6 +30,8 @@ const startUserEventConsumer = () => {
     } catch (err) {
       console.error('[Contact-Service] Error processing USER_EVENTS:', err.message);
     }
+  }).catch((err) => {
+    console.error('[Contact-Service] Failed to subscribe to USER_EVENTS:', err.message);
   });
 };
 

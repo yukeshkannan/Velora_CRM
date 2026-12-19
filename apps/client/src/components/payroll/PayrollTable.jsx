@@ -245,7 +245,15 @@ const PayrollTable = ({
                                 {payrolls.map((slip) => (
                                     <div 
                                         key={slip._id} 
+                                        role="button"
+                                        tabIndex={0}
                                         onClick={() => setSelectedPayslip(slip)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSelectedPayslip(slip);
+                                            }
+                                        }}
                                         className="bg-white rounded-2xl border border-slate-200/60 p-6 flex flex-col justify-between hover:border-slate-400 hover:shadow-lg transition-all duration-300 cursor-pointer group relative overflow-hidden"
                                     >
                                         <div className="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-105 z-0"></div>

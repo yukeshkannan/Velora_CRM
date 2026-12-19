@@ -86,7 +86,7 @@ const generatePayslipPDF = (name, month, year, netSalary, baseSalary, presentDay
 
             drawRowItem('Base Salary Package', 'Fixed Monthly Agreement', `₹${Number(baseSalary).toLocaleString()}`, false);
             drawRowItem('Attendance Earned', `${presentDays} Days Present / ${totalDays} Total`, `₹${Math.round(presentDays * payPerDay).toLocaleString()}`, true);
-            drawRowItem('Pay Rate Per Business Day', 'Daily Evaluated Rate', `₹${parseInt(payPerDay).toLocaleString()}/day`, false);
+            drawRowItem('Pay Rate Per Business Day', 'Daily Evaluated Rate', `₹${Number.parseInt(payPerDay, 10).toLocaleString()}/day`, false);
 
             // Net Payable Card Banner (#0f172a dark slate box with #34d399 emerald text)
             const netCardY = rowY + 25;
@@ -192,7 +192,7 @@ const sendPayslipEmail = async (email, name, month, year, netSalary, baseSalary,
                             </tr>
                             <tr style="border-bottom: 1px solid #f1f5f9; background-color: #f8fafc;">
                                 <td style="padding: 14px 16px; color: #64748b; font-size: 14px; font-weight: 500;">Pay Rate Per Day</td>
-                                <td style="padding: 14px 16px; color: #0f172a; font-size: 14px; font-weight: 700; text-align: right;">₹${parseInt(payPerDay).toLocaleString()} / day</td>
+                                <td style="padding: 14px 16px; color: #0f172a; font-size: 14px; font-weight: 700; text-align: right;">₹${Number.parseInt(payPerDay, 10).toLocaleString()} / day</td>
                             </tr>
                             <tr style="border-bottom: 1px solid #f1f5f9; background-color: #ffffff;">
                                 <td style="padding: 14px 16px; color: #64748b; font-size: 14px; font-weight: 500;">Base Package</td>
@@ -329,7 +329,7 @@ const dispatchEmail = async ({ to, toName, subject, htmlContent, attachments = [
         if (process.env.SMTP_HOST && process.env.SMTP_USER) {
             transporter = nodemailer.createTransport({
                 host: process.env.SMTP_HOST,
-                port: parseInt(process.env.SMTP_PORT) || 587,
+                port: Number.parseInt(process.env.SMTP_PORT, 10) || 587,
                 secure: process.env.SMTP_SECURE === 'true',
                 auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
             });

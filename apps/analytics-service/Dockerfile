@@ -8,7 +8,8 @@ COPY apps/ ./apps/
 
 FROM node:18-alpine
 WORKDIR /app
-COPY --from=builder /app /app
+COPY --from=builder --chown=node:node /app /app
+USER node
 WORKDIR /app/apps/analytics-service
 EXPOSE 5006
 CMD ["npm", "start"]

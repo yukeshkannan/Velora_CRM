@@ -25,7 +25,7 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
         const end = new Date(endDate);
         const diffTime = Math.abs(end - start);
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-        return `${isNaN(diffDays) ? 1 : diffDays}.0 ${diffDays === 1 ? 'Day' : 'Days'}`;
+        return `${Number.isNaN(diffDays) ? 1 : diffDays}.0 ${diffDays === 1 ? 'Day' : 'Days'}`;
     };
 
     const handleSubmit = async (e) => {
@@ -95,8 +95,9 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
 
                     {/* Leave Category Select */}
                     <div>
-                        <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Leave Type</label>
+                        <label htmlFor="leave-type" className="block text-xs font-extrabold text-slate-700 mb-1.5">Leave Type</label>
                         <select 
+                            id="leave-type"
                             value={leaveType}
                             onChange={(e) => setLeaveType(e.target.value)}
                             className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-slate-900 focus:bg-white transition-colors"
@@ -110,7 +111,7 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
 
                     {/* Duration Type Segmented Picker */}
                     <div>
-                        <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Duration</label>
+                        <span className="block text-xs font-extrabold text-slate-700 mb-1.5">Duration</span>
                         <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200/60">
                             <button
                                 type="button"
@@ -158,8 +159,9 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
                         <div className="space-y-3">
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Start Date</label>
+                                    <label htmlFor="leave-start-date" className="block text-xs font-extrabold text-slate-700 mb-1.5">Start Date</label>
                                     <input 
+                                        id="leave-start-date"
                                         type="date"
                                         min={new Date().toISOString().split('T')[0]}
                                         value={startDate}
@@ -168,8 +170,9 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-extrabold text-slate-700 mb-1.5">End Date</label>
+                                    <label htmlFor="leave-end-date" className="block text-xs font-extrabold text-slate-700 mb-1.5">End Date</label>
                                     <input 
+                                        id="leave-end-date"
                                         type="date"
                                         min={startDate || new Date().toISOString().split('T')[0]}
                                         value={endDate}
@@ -185,8 +188,9 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
                     {durationType === 'Half Day' && (
                         <div className="space-y-3">
                             <div>
-                                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Leave Date</label>
+                                <label htmlFor="leave-halfday-date" className="block text-xs font-extrabold text-slate-700 mb-1.5">Leave Date</label>
                                 <input 
+                                    id="leave-halfday-date"
                                     type="date"
                                     min={new Date().toISOString().split('T')[0]}
                                     value={startDate}
@@ -196,7 +200,7 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Select Session</label>
+                                <span className="block text-xs font-extrabold text-slate-700 mb-1.5">Select Session</span>
                                 <div className="grid grid-cols-2 gap-3">
                                     <button
                                         type="button"
@@ -232,8 +236,9 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
                     {durationType === 'Short Leave' && (
                         <div className="space-y-3">
                             <div>
-                                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Permission Date</label>
+                                <label htmlFor="leave-permission-date" className="block text-xs font-extrabold text-slate-700 mb-1.5">Permission Date</label>
                                 <input 
+                                    id="leave-permission-date"
                                     type="date"
                                     min={new Date().toISOString().split('T')[0]}
                                     value={startDate}
@@ -243,8 +248,9 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Permission Duration</label>
+                                <label htmlFor="leave-permission-duration" className="block text-xs font-extrabold text-slate-700 mb-1.5">Permission Duration</label>
                                 <select 
+                                    id="leave-permission-duration"
                                     value={shortLeaveHours}
                                     onChange={(e) => setShortLeaveHours(e.target.value)}
                                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-slate-900 focus:bg-white transition-colors"
@@ -267,8 +273,9 @@ const ApplyLeaveModal = ({ isOpen, onClose, onSuccess }) => {
 
                     {/* Reason */}
                     <div>
-                        <label className="block text-xs font-extrabold text-slate-700 mb-1.5">Reason / Description</label>
+                        <label htmlFor="leave-reason" className="block text-xs font-extrabold text-slate-700 mb-1.5">Reason / Description</label>
                         <textarea 
+                            id="leave-reason"
                             rows={3}
                             placeholder="Brief description for HR & Manager review..."
                             value={reason}

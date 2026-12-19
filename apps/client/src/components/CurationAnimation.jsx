@@ -29,7 +29,7 @@ const CurationAnimation = () => {
             // Slightly fluctuate stats for realism
             setOptimizationIndex(prev => {
                 const change = (Math.random() * 0.4 - 0.2);
-                return Math.min(100, Math.max(95, parseFloat((prev + change).toFixed(2))));
+                return Math.min(100, Math.max(95, Number.parseFloat((prev + change).toFixed(2))));
             });
 
             setCuratedCount(prev => prev + 1);

@@ -2,14 +2,27 @@ const express = require('express');
 const proxy = require('express-http-proxy');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const { authMiddleware, rateLimiter } = require('../../packages/utils');
+const { authMiddleware, rateLimiter, getCorsOptions } = require('../../packages/utils');
 
 dotenv.config();
 
 const app = express();
-app.use(cors());
+app.disable('x-powered-by');
+app.use(cors(getCorsOptions()));
 
 const STAFF_ROLES = ['Admin', 'Employee', 'Sales', 'HR'];
+
+const requireStaffOrClientGet = (req, res, next) => {
+    const role = req.user?.role;
+    if (role === 'Client') {
+        if (req.method === 'GET') return next();
+        return res.status(403).json({ success: false, message: 'Access forbidden' });
+    }
+    if (!STAFF_ROLES.includes(role)) {
+        return res.status(403).json({ success: false, message: 'Access forbidden' });
+    }
+    next();
+};
 
 // Sanitize incoming headers to prevent header injection spoofing
 app.use((req, res, next) => {
@@ -79,17 +92,7 @@ mountProxy('/api/auth/reset-password', SERVICES.AUTH);
 mountProxy('/api/auth/create-user', SERVICES.AUTH, authMiddleware(['Admin']));
 
 // 2. Task Management
-app.use('/api/tasks', authMiddleware(), (req, res, next) => {
-    const role = req.user?.role;
-    if (role === 'Client') {
-        if (req.method === 'GET') return next();
-        return res.status(403).json({ success: false, message: 'Access forbidden' });
-    }
-    if (!STAFF_ROLES.includes(role)) {
-        return res.status(403).json({ success: false, message: 'Access forbidden' });
-    }
-    next();
-}, proxy(SERVICES.TASK, {
+app.use('/api/tasks', authMiddleware(), requireStaffOrClientGet, proxy(SERVICES.TASK, {
     parseReqBody: false,
     proxyReqPathResolver: (req) => req.originalUrl,
     proxyReqOptDecorator: defaultOptDecorator,
@@ -194,17 +197,7 @@ app.use('/api/opportunities', authMiddleware(), (req, res, next) => {
 }));
 
 // 10. Product Catalog
-app.use('/api/products', authMiddleware(), (req, res, next) => {
-    const role = req.user?.role;
-    if (role === 'Client') {
-        if (req.method === 'GET') return next();
-        return res.status(403).json({ success: false, message: 'Access forbidden' });
-    }
-    if (!STAFF_ROLES.includes(role)) {
-        return res.status(403).json({ success: false, message: 'Access forbidden' });
-    }
-    next();
-}, proxy(SERVICES.PRODUCT, {
+app.use('/api/products', authMiddleware(), requireStaffOrClientGet, proxy(SERVICES.PRODUCT, {
     parseReqBody: false,
     proxyReqPathResolver: (req) => `/api/products${req.url}`,
     proxyReqOptDecorator: defaultOptDecorator,

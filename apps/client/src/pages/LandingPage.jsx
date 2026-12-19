@@ -17,6 +17,42 @@ const LandingPage = () => {
     const [email, setEmail] = useState('');
     const navigate = useNavigate();
 
+    const showcaseTabs = [
+        { key: 'sales', title: 'Sales & Pipeline', subtitle: 'Kanban deal stages & revenue forecasting', Icon: TrendingUp },
+        { key: 'hr', title: 'HR & Payroll', subtitle: 'Clock-in attendance & automated payslips', Icon: Users },
+        { key: 'invoices', title: 'Invoicing & Billing', subtitle: 'Instant PDF generation & payment status', Icon: CreditCard },
+        { key: 'tickets', title: 'Support & Helpdesk', subtitle: 'Response SLA countdown & ticket queues', Icon: Headphones }
+    ];
+
+    const renderTestimonialCard = (t, key) => (
+        <div 
+            key={key} 
+            className="w-[280px] sm:w-[360px] p-6 rounded-2xl bg-slate-50 border border-slate-200 flex-shrink-0 flex flex-col justify-between shadow-sm"
+        >
+            <div>
+                <div className="flex items-center gap-1 text-amber-500 mb-4">
+                    {[...Array(t.rating)].map((_, rIdx) => (
+                        <Star key={rIdx} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    ))}
+                </div>
+                <p className="text-slate-700 text-sm italic leading-relaxed">
+                    "{t.quote}"
+                </p>
+            </div>
+            <div className="flex items-center gap-3 mt-6 pt-4 border-t border-slate-200">
+                <img 
+                    src={t.image} 
+                    alt={t.name} 
+                    className="w-10 h-10 rounded-full object-cover border border-slate-300" 
+                />
+                <div className="text-left">
+                    <div className="text-sm font-bold text-slate-900">{t.name}</div>
+                    <div className="text-xs text-slate-500">{t.role} • <span className="text-indigo-600 font-medium">{t.company}</span></div>
+                </div>
+            </div>
+        </div>
+    );
+
     // Data for interactive 4-in-1 Module Showcase
     const modules = {
         sales: {
@@ -183,9 +219,9 @@ const LandingPage = () => {
     const handleFormSubmit = (e) => {
         e.preventDefault();
         if (email) {
-            navigate(`/signup?email=${encodeURIComponent(email)}`);
+            void navigate(`/signup?email=${encodeURIComponent(email)}`);
         } else {
-            navigate('/signup');
+            void navigate('/signup');
         }
     };
 
@@ -344,101 +380,38 @@ const LandingPage = () => {
                     <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         {/* Left Column: Interactive Module Selector List (5 Cols) */}
                         <div className="lg:col-span-5 space-y-3">
-                            <div 
-                                onClick={() => setActiveTab('sales')}
-                                className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer text-left ${
-                                    activeTab === 'sales'
-                                        ? 'bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]'
-                                        : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                                }`}
-                            >
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`p-2.5 rounded-xl ${activeTab === 'sales' ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-900'}`}>
-                                            <TrendingUp className="w-5 h-5" />
-                                        </div>
-                                        <div>
-                                            <div className="font-bold text-base">Sales & Pipeline</div>
-                                            <div className={`text-xs mt-0.5 ${activeTab === 'sales' ? 'text-slate-300' : 'text-slate-500'}`}>
-                                                Kanban deal stages & revenue forecasting
+                            {showcaseTabs.map(({ key, title, subtitle, Icon }) => {
+                                const isActive = activeTab === key;
+                                return (
+                                    <div 
+                                        key={key}
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={() => setActiveTab(key)}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveTab(key); } }}
+                                        className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer text-left ${
+                                            isActive
+                                                ? 'bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]'
+                                                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <div className={`p-2.5 rounded-xl ${isActive ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-900'}`}>
+                                                    <Icon className="w-5 h-5" />
+                                                </div>
+                                                <div>
+                                                    <div className="font-bold text-base">{title}</div>
+                                                    <div className={`text-xs mt-0.5 ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
+                                                        {subtitle}
+                                                    </div>
+                                                </div>
                                             </div>
+                                            <ChevronRight className={`w-5 h-5 transition-transform ${isActive ? 'translate-x-1 text-white' : 'text-slate-400'}`} />
                                         </div>
                                     </div>
-                                    <ChevronRight className={`w-5 h-5 transition-transform ${activeTab === 'sales' ? 'translate-x-1 text-white' : 'text-slate-400'}`} />
-                                </div>
-                            </div>
-
-                            <div 
-                                onClick={() => setActiveTab('hr')}
-                                className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer text-left ${
-                                    activeTab === 'hr'
-                                        ? 'bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]'
-                                        : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                                }`}
-                            >
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`p-2.5 rounded-xl ${activeTab === 'hr' ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-900'}`}>
-                                            <Users className="w-5 h-5" />
-                                        </div>
-                                        <div>
-                                            <div className="font-bold text-base">HR & Payroll</div>
-                                            <div className={`text-xs mt-0.5 ${activeTab === 'hr' ? 'text-slate-300' : 'text-slate-500'}`}>
-                                                Clock-in attendance & automated payslips
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <ChevronRight className={`w-5 h-5 transition-transform ${activeTab === 'hr' ? 'translate-x-1 text-white' : 'text-slate-400'}`} />
-                                </div>
-                            </div>
-
-                            <div 
-                                onClick={() => setActiveTab('invoices')}
-                                className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer text-left ${
-                                    activeTab === 'invoices'
-                                        ? 'bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]'
-                                        : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                                }`}
-                            >
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`p-2.5 rounded-xl ${activeTab === 'invoices' ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-900'}`}>
-                                            <CreditCard className="w-5 h-5" />
-                                        </div>
-                                        <div>
-                                            <div className="font-bold text-base">Invoicing & Billing</div>
-                                            <div className={`text-xs mt-0.5 ${activeTab === 'invoices' ? 'text-slate-300' : 'text-slate-500'}`}>
-                                                Instant PDF generation & payment status
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <ChevronRight className={`w-5 h-5 transition-transform ${activeTab === 'invoices' ? 'translate-x-1 text-white' : 'text-slate-400'}`} />
-                                </div>
-                            </div>
-
-                            <div 
-                                onClick={() => setActiveTab('tickets')}
-                                className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer text-left ${
-                                    activeTab === 'tickets'
-                                        ? 'bg-slate-900 text-white border-slate-900 shadow-lg scale-[1.02]'
-                                        : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                                }`}
-                            >
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`p-2.5 rounded-xl ${activeTab === 'tickets' ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-900'}`}>
-                                            <Headphones className="w-5 h-5" />
-                                        </div>
-                                        <div>
-                                            <div className="font-bold text-base">Support & Helpdesk</div>
-                                            <div className={`text-xs mt-0.5 ${activeTab === 'tickets' ? 'text-slate-300' : 'text-slate-500'}`}>
-                                                Response SLA countdown & ticket queues
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <ChevronRight className={`w-5 h-5 transition-transform ${activeTab === 'tickets' ? 'translate-x-1 text-white' : 'text-slate-400'}`} />
-                                </div>
-                            </div>
+                                );
+                            })}
                         </div>
 
                         {/* Right Column: Live Active Module Spotlight Card (7 Cols) */}
@@ -518,64 +491,10 @@ const LandingPage = () => {
                 {/* Marquee Container with Zero Layout Spillage */}
                 <div className="flex overflow-hidden relative w-full max-w-full">
                     <div className="flex shrink-0 gap-6 animate-marquee py-4">
-                        {testimonials.map((t, idx) => (
-                            <div 
-                                key={idx} 
-                                className="w-[280px] sm:w-[360px] p-6 rounded-2xl bg-slate-50 border border-slate-200 flex-shrink-0 flex flex-col justify-between shadow-sm"
-                            >
-                                <div>
-                                    <div className="flex items-center gap-1 text-amber-500 mb-4">
-                                        {[...Array(t.rating)].map((_, rIdx) => (
-                                            <Star key={rIdx} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                                        ))}
-                                    </div>
-                                    <p className="text-slate-700 text-sm italic leading-relaxed">
-                                        "{t.quote}"
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-3 mt-6 pt-4 border-t border-slate-200">
-                                    <img 
-                                        src={t.image} 
-                                        alt={t.name} 
-                                        className="w-10 h-10 rounded-full object-cover border border-slate-300" 
-                                    />
-                                    <div className="text-left">
-                                        <div className="text-sm font-bold text-slate-900">{t.name}</div>
-                                        <div className="text-xs text-slate-500">{t.role} • <span className="text-indigo-600 font-medium">{t.company}</span></div>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+                        {testimonials.map((t, idx) => renderTestimonialCard(t, idx))}
                     </div>
                     <div className="flex shrink-0 gap-6 animate-marquee py-4" aria-hidden="true">
-                        {testimonials.map((t, idx) => (
-                            <div 
-                                key={`dup-${idx}`} 
-                                className="w-[280px] sm:w-[360px] p-6 rounded-2xl bg-slate-50 border border-slate-200 flex-shrink-0 flex flex-col justify-between shadow-sm"
-                            >
-                                <div>
-                                    <div className="flex items-center gap-1 text-amber-500 mb-4">
-                                        {[...Array(t.rating)].map((_, rIdx) => (
-                                            <Star key={rIdx} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                                        ))}
-                                    </div>
-                                    <p className="text-slate-700 text-sm italic leading-relaxed">
-                                        "{t.quote}"
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-3 mt-6 pt-4 border-t border-slate-200">
-                                    <img 
-                                        src={t.image} 
-                                        alt={t.name} 
-                                        className="w-10 h-10 rounded-full object-cover border border-slate-300" 
-                                    />
-                                    <div className="text-left">
-                                        <div className="text-sm font-bold text-slate-900">{t.name}</div>
-                                        <div className="text-xs text-slate-500">{t.role} • <span className="text-indigo-600 font-medium">{t.company}</span></div>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+                        {testimonials.map((t, idx) => renderTestimonialCard(t, `dup-${idx}`))}
                     </div>
                 </div>
             </section>

@@ -44,7 +44,7 @@ const sendEmail = async (toEmail, subject, htmlContent) => {
       try {
           const transporter = nodemailer.createTransport({
               host: process.env.SMTP_HOST,
-              port: parseInt(process.env.SMTP_PORT) || 587,
+              port: Number.parseInt(process.env.SMTP_PORT, 10) || 587,
               secure: process.env.SMTP_SECURE === 'true',
               auth: {
                   user: process.env.SMTP_USER,
@@ -97,8 +97,8 @@ const sendEmail = async (toEmail, subject, htmlContent) => {
       const testAccount = await nodemailer.createTestAccount();
       const transporter = nodemailer.createTransport({
           host: 'smtp.ethereal.email',
-          port: 587,
-          secure: false,
+          port: 465,
+          secure: true,
           auth: {
               user: testAccount.user,
               pass: testAccount.pass

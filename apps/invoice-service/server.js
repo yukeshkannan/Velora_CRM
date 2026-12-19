@@ -4,17 +4,18 @@ const cors = require('cors');
 const { connectDB } = require('../../packages/database');
 const invoiceRoutes = require('./routes/invoiceRoutes');
 
-const { correlationLogger } = require('../../packages/utils');
+const { correlationLogger, getCorsOptions } = require('../../packages/utils');
 
 // Load env vars
 dotenv.config();
 
 // Connect to database
 const app = express();
+app.disable('x-powered-by');
 
 // Middleware
 app.use(express.json());
-app.use(cors());
+app.use(cors(getCorsOptions()));
 app.use(correlationLogger('Invoice-Service'));
 
 // Mount routers
@@ -44,4 +45,6 @@ const startServer = async () => {
     }
 };
 
-startServer();
+startServer().catch((err) => {
+    console.error('[Invoice-Service] Unexpected startup error:', err);
+});

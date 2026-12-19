@@ -84,7 +84,7 @@ const Opportunities = () => {
     });
 
     useEffect(() => {
-        fetchData();
+        void fetchData();
     }, []);
 
     const fetchData = async () => {
@@ -178,7 +178,7 @@ const Opportunities = () => {
         } catch (err) {
             console.error("Failed to update stage", err);
             toast.error("Failed to update deal stage");
-            fetchData(); // Rollback on error
+            void fetchData(); // Rollback on error
         }
     };
 
@@ -201,7 +201,7 @@ const Opportunities = () => {
         } catch (err) {
             console.error("Assignment failed", err);
             toast.error("Failed to assign lead");
-            fetchData();
+            void fetchData();
         }
     };
 
@@ -267,7 +267,7 @@ const Opportunities = () => {
             setFormData({ title: '', amount: '', stage: 'New', contactId: '', assignedTo: '', expectedCloseDate: '', modules: [], description: '', preferredContactTime: '' });
             setIsDrawerOpen(false);
             setEditingOpportunity(null);
-            fetchData(); 
+            void fetchData(); 
         } catch (err) {
             console.error(err);
             toast.error(err.response?.data?.message || "Failed to save. Check inputs.");
@@ -418,12 +418,13 @@ const Opportunities = () => {
                                             {/* Deal Title */}
                                             <td className="px-5 py-4 align-middle">
                                                 <div className="flex flex-col pr-3 space-y-1">
-                                                    <span 
+                                                    <button 
+                                                        type="button"
                                                         onClick={() => handleEdit(opp)}
-                                                        className="font-extrabold text-xs sm:text-sm text-slate-900 hover:text-slate-700 cursor-pointer transition-colors leading-snug"
+                                                        className="text-left bg-transparent border-0 p-0 font-extrabold text-xs sm:text-sm text-slate-900 hover:text-slate-700 cursor-pointer transition-colors leading-snug"
                                                     >
                                                         {opp.title}
-                                                    </span>
+                                                    </button>
 
                                                     {/* Preferred Follow-up Time Badge (Ultra-Sleek SaaS Pill) */}
                                                     {Boolean(opp.preferredContactTime || (opp.description && (opp.description.includes('Preferred Follow-up Time:') || opp.description.includes('Preferred Contact:')))) && (
@@ -567,8 +568,9 @@ const Opportunities = () => {
                             <div className="flex-1 overflow-y-auto p-6">
                                 <form id="dealForm" onSubmit={handleSubmit} className="space-y-4">
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Deal Title <span className="text-rose-500">*</span></label>
+                                        <label htmlFor="deal-title" className="block text-xs font-bold text-slate-700 mb-1.5">Deal Title <span className="text-rose-500">*</span></label>
                                         <input 
+                                            id="deal-title"
                                             required 
                                             type="text" 
                                             name="title" 
@@ -581,8 +583,9 @@ const Opportunities = () => {
 
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-xs font-bold text-slate-700 mb-1.5">Deal Amount ($) <span className="text-rose-500">*</span></label>
+                                            <label htmlFor="deal-amount" className="block text-xs font-bold text-slate-700 mb-1.5">Deal Amount ($) <span className="text-rose-500">*</span></label>
                                             <input 
+                                                id="deal-amount"
                                                 required 
                                                 type="number" 
                                                 name="amount" 
@@ -594,8 +597,9 @@ const Opportunities = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block text-xs font-bold text-slate-700 mb-1.5">Pipeline Stage</label>
+                                            <label htmlFor="deal-stage" className="block text-xs font-bold text-slate-700 mb-1.5">Pipeline Stage</label>
                                             <select 
+                                                id="deal-stage"
                                                 name="stage" 
                                                 value={formData.stage} 
                                                 onChange={(e) => setFormData({ ...formData, stage: e.target.value })}
@@ -607,8 +611,9 @@ const Opportunities = () => {
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Contact Client</label>
+                                        <label htmlFor="deal-contact" className="block text-xs font-bold text-slate-700 mb-1.5">Contact Client</label>
                                         <select 
+                                            id="deal-contact"
                                             name="contactId" 
                                             value={formData.contactId} 
                                             onChange={(e) => setFormData({ ...formData, contactId: e.target.value })}

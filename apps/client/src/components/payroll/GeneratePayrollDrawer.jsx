@@ -70,10 +70,11 @@ const GeneratePayrollDrawer = ({
 
                             {/* Base Monthly Salary */}
                             <div className="space-y-1.5">
-                                <label className="text-xs font-black uppercase tracking-wider block text-slate-700">Contract Base Salary (Monthly)</label>
+                                <label htmlFor="payroll-base-salary" className="text-xs font-black uppercase tracking-wider block text-slate-700">Contract Base Salary (Monthly)</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
                                     <input 
+                                        id="payroll-base-salary"
                                         type="number"
                                         value={baseSalaryInput}
                                         onChange={(e) => setBaseSalaryInput(e.target.value)}
@@ -91,13 +92,15 @@ const GeneratePayrollDrawer = ({
                                         <Info size={16} className="text-amber-600" />
                                         <span className="text-xs font-bold text-slate-900">Auto Attendance Calculation</span>
                                     </div>
-                                    <label className="relative inline-flex items-center cursor-pointer">
+                                    <label htmlFor="payroll-auto-attendance" className="relative inline-flex items-center cursor-pointer">
                                         <input 
+                                            id="payroll-auto-attendance"
                                             type="checkbox" 
                                             checked={useAutoAttendance} 
                                             onChange={(e) => setUseAutoAttendance(e.target.checked)}
                                             className="sr-only peer" 
                                         />
+                                        <span className="sr-only">Auto Attendance Calculation</span>
                                         <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
                                     </label>
                                 </div>
@@ -111,8 +114,9 @@ const GeneratePayrollDrawer = ({
                             {/* Days Matrix */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-black uppercase tracking-wider block text-slate-700">Days Present</label>
+                                    <label htmlFor="payroll-days-present" className="text-xs font-black uppercase tracking-wider block text-slate-700">Days Present</label>
                                     <input 
+                                        id="payroll-days-present"
                                         type="number"
                                         step="0.01"
                                         disabled={useAutoAttendance}
@@ -127,8 +131,9 @@ const GeneratePayrollDrawer = ({
                                     </p>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-black uppercase tracking-wider block text-slate-700">Total Month Days</label>
+                                    <label htmlFor="payroll-total-days" className="text-xs font-black uppercase tracking-wider block text-slate-700">Total Month Days</label>
                                     <input 
+                                        id="payroll-total-days"
                                         type="number"
                                         disabled={useAutoAttendance}
                                         value={totalDaysInput}
@@ -144,10 +149,11 @@ const GeneratePayrollDrawer = ({
 
                                 {/* Bonus & Allowances */}
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-black uppercase tracking-wider block text-slate-700">Bonus & Allowances</label>
+                                    <label htmlFor="payroll-allowances" className="text-xs font-black uppercase tracking-wider block text-slate-700">Bonus & Allowances</label>
                                     <div className="relative">
                                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-600 font-black text-sm">+</span>
                                         <input 
+                                            id="payroll-allowances"
                                             type="number"
                                             value={allowancesInput}
                                             onChange={(e) => setAllowancesInput(e.target.value)}
@@ -158,10 +164,11 @@ const GeneratePayrollDrawer = ({
 
                                 {/* LOP & Deductions */}
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-black uppercase tracking-wider block text-slate-700">LOP & Deductions</label>
+                                    <label htmlFor="payroll-deductions" className="text-xs font-black uppercase tracking-wider block text-slate-700">LOP & Deductions</label>
                                     <div className="relative">
                                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-rose-600 font-black text-sm">-</span>
                                         <input 
+                                            id="payroll-deductions"
                                             type="number"
                                             value={deductionsInput}
                                             onChange={(e) => setDeductionsInput(e.target.value)}

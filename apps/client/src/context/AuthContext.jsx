@@ -92,7 +92,7 @@ export const AuthProvider = ({ children }) => {
         setUser(parsedUser);
         
         if (parsedUser) {
-            autoCheckIn(parsedUser);
+            void autoCheckIn(parsedUser);
         }
       } catch (e) {
         console.error("Error parsing user from localStorage", e);
@@ -106,7 +106,7 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
 
     if (token && savedUser && savedUser !== 'undefined') {
-        checkAuth();
+        void checkAuth();
     }
   }, []);
 
@@ -128,7 +128,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('user', JSON.stringify(userData));
         setUser(userData);
 
-        autoCheckIn(userData);
+        void autoCheckIn(userData);
 
         return { success: true, user: userData };
       } else {
@@ -160,7 +160,7 @@ export const AuthProvider = ({ children }) => {
         if (userData) {
             localStorage.setItem('user', JSON.stringify(userData));
             setUser(userData);
-            autoCheckIn(userData);
+            void autoCheckIn(userData);
         }
 
         return { success: true, user: userData };
@@ -189,7 +189,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('user', JSON.stringify(userData));
         setUser(userData);
         hasAutoCheckedIn.current = false;
-        autoCheckIn(userData);
+        void autoCheckIn(userData);
 
         return { success: true, user: userData };
       }
@@ -215,19 +215,19 @@ export const AuthProvider = ({ children }) => {
     setUser(userData);
     if (userData) {
       hasAutoCheckedIn.current = false;
-      autoCheckIn(userData);
+      void autoCheckIn(userData);
     }
   };
 
   const logout = () => {
     if (user) {
-        autoCheckOut(user);
+        void autoCheckOut(user);
     }
     hasAutoCheckedIn.current = false;
     localStorage.clear();
     sessionStorage.clear();
     setUser(null);
-    navigate('/login', { replace: true, state: {} });
+    void navigate('/login', { replace: true, state: {} });
   };
 
   const checkAuth = async () => {
