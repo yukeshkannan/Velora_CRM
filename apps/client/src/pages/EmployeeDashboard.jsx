@@ -130,7 +130,7 @@ const EmployeeDashboard = () => {
         };
 
         if (user) {
-            fetchDashboardData();
+            void fetchDashboardData();
         }
     }, [user]);
 
@@ -180,7 +180,10 @@ const EmployeeDashboard = () => {
                     
                     {/* Card 1: Pending Tasks */}
                     <div 
-                        onClick={() => navigate('/app/tasks')}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => { void navigate('/app/tasks'); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void navigate('/app/tasks'); } }}
                         className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
                     >
                         <div className="flex items-center justify-between mb-3">
@@ -197,7 +200,10 @@ const EmployeeDashboard = () => {
 
                     {/* Card 2: Attendance */}
                     <div 
-                        onClick={() => navigate('/app/attendance')}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => { void navigate('/app/attendance'); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void navigate('/app/attendance'); } }}
                         className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
                     >
                         <div className="flex items-center justify-between mb-3">
@@ -216,7 +222,10 @@ const EmployeeDashboard = () => {
 
                     {/* Card 3: Leave Applications */}
                     <div 
-                        onClick={() => navigate('/app/attendance')}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => { void navigate('/app/attendance'); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void navigate('/app/attendance'); } }}
                         className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
                     >
                         <div className="flex items-center justify-between mb-3">
@@ -235,7 +244,10 @@ const EmployeeDashboard = () => {
 
                     {/* Card 4: Support Tickets */}
                     <div 
-                        onClick={() => navigate('/app/tickets')}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => { void navigate('/app/tickets'); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void navigate('/app/tickets'); } }}
                         className="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all cursor-pointer shadow-2xs flex flex-col justify-between"
                     >
                         <div className="flex items-center justify-between mb-3">
@@ -278,7 +290,10 @@ const EmployeeDashboard = () => {
                                     {myTasks.map((task) => (
                                         <div 
                                             key={task._id} 
-                                            onClick={() => navigate('/app/tasks')}
+                                            role="button"
+                                            tabIndex={0}
+                                            onClick={() => { void navigate('/app/tasks'); }}
+                                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void navigate('/app/tasks'); } }}
                                             className="p-4 hover:bg-slate-50/80 transition-colors cursor-pointer flex items-center justify-between text-xs"
                                         >
                                             <div className="flex items-center gap-3">

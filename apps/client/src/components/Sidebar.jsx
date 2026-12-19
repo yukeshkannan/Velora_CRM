@@ -60,7 +60,7 @@ const Sidebar = ({ mobileOpen = false, onClose = () => {} }) => {
             // silent catch
         }
     };
-    fetchNewQuotes();
+    void fetchNewQuotes();
     const interval = setInterval(fetchNewQuotes, 8000);
     return () => clearInterval(interval);
   }, [user]);
@@ -79,6 +79,7 @@ const Sidebar = ({ mobileOpen = false, onClose = () => {} }) => {
         <>
           {mobileOpen && (
             <div 
+              role="presentation"
               onClick={onClose}
               className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40 lg:hidden transition-opacity"
             />
@@ -227,6 +228,7 @@ const Sidebar = ({ mobileOpen = false, onClose = () => {} }) => {
     <>
       {mobileOpen && (
         <div 
+          role="presentation"
           onClick={onClose}
           className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-40 lg:hidden transition-opacity"
         />

@@ -4,17 +4,18 @@ const cors = require('cors');
 const { connectDB } = require('../../packages/database');
 const taskRoutes = require('./routes/taskRoutes');
 
-const { correlationLogger } = require('../../packages/utils');
+const { correlationLogger, getCorsOptions } = require('../../packages/utils');
 
 // Load env vars
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5004;
 
 // Middleware
 app.use(express.json());
-app.use(cors());
+app.use(cors(getCorsOptions()));
 app.use(correlationLogger('Task-Service'));
 
 // Mount routers
@@ -41,4 +42,6 @@ const startServer = async () => {
   }
 };
 
-startServer();
+startServer().catch((err) => {
+  console.error('[Task-Service] Unexpected startup error:', err);
+});

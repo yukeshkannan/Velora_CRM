@@ -47,7 +47,7 @@ const Navbar = () => {
                 });
             }
         } else {
-            navigate(`/#${targetId}`);
+            void navigate(`/#${targetId}`);
         }
     };
 
@@ -64,9 +64,9 @@ const Navbar = () => {
             >
                 
                 {/* Brand Logo */}
-                <div onClick={() => { navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-center cursor-pointer group">
+                <button type="button" onClick={() => { void navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-center cursor-pointer group bg-transparent border-0 p-0">
                     <Logo size={48} variant="dark" className="hover:scale-105 transition-transform" />
-                </div>
+                </button>
                 
                 {/* Center Navigation Links */}
                 <div 

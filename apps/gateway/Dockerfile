@@ -17,7 +17,8 @@ COPY apps/gateway ./apps/gateway
 # Production stage
 FROM node:20-alpine
 WORKDIR /app
-COPY --from=base /app /app
+COPY --from=base --chown=node:node /app /app
+USER node
 
 WORKDIR /app/apps/gateway
 EXPOSE 5000

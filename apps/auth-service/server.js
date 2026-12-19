@@ -4,12 +4,13 @@ const cors = require('cors');
 const { connectDB } = require('database');
 const authRoutes = require('./routes/authRoutes');
 const User = require('./models/User');
-const { correlationLogger } = require('../../packages/utils');
+const { correlationLogger, getCorsOptions } = require('../../packages/utils');
 
 dotenv.config();
 
 const app = express();
-app.use(cors());
+app.disable('x-powered-by');
+app.use(cors(getCorsOptions()));
 app.use(express.json());
 app.use(correlationLogger('Auth-Service'));
 
@@ -55,4 +56,6 @@ const startServer = async () => {
   }
 };
 
-startServer();
+startServer().catch((err) => {
+  console.error('[Auth-Service] Unexpected startup error:', err);
+});

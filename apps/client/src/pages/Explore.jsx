@@ -52,7 +52,7 @@ const Explore = () => {
                 setLoading(false);
             }
         };
-        if (user?.email) fetchContent();
+        if (user?.email) void fetchContent();
 
         const handleClickOutside = (event) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -326,8 +326,9 @@ const Explore = () => {
 
                             <form onSubmit={handleQuoteSubmit} className="p-6 space-y-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-slate-700 block">Project Requirements / Notes</label>
+                                    <label htmlFor="explore-quote-notes" className="text-xs font-bold text-slate-700 block">Project Requirements / Notes</label>
                                     <textarea 
+                                        id="explore-quote-notes"
                                         rows={3}
                                         value={quoteNotes}
                                         onChange={(e) => setQuoteNotes(e.target.value)}
@@ -337,8 +338,9 @@ const Explore = () => {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-slate-700 block">Preferred Follow-up Time</label>
+                                    <label htmlFor="explore-followup-time" className="text-xs font-bold text-slate-700 block">Preferred Follow-up Time</label>
                                     <select 
+                                        id="explore-followup-time"
                                         value={contactPref}
                                         onChange={(e) => setContactPref(e.target.value)}
                                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-900 outline-none text-xs font-bold text-slate-900 transition-all shadow-2xs"

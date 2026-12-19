@@ -56,7 +56,7 @@ const Invoices = () => {
     };
 
     useEffect(() => {
-        if (user) fetchData();
+        if (user) void fetchData();
     }, [user]);
 
     const fetchData = async () => {
@@ -180,7 +180,7 @@ const Invoices = () => {
         setFormData({ ...formData, items: newItems });
     };
 
-    const calculateTotal = () => formData.items.reduce((sum, item) => sum + ((parseFloat(item.quantity) || 1) * (parseFloat(item.price) || 0)), 0);
+    const calculateTotal = () => formData.items.reduce((sum, item) => sum + ((Number.parseFloat(item.quantity) || 1) * (Number.parseFloat(item.price) || 0)), 0);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -222,7 +222,7 @@ const Invoices = () => {
         setIsSubmitting(true);
         try {
             const total = calculateTotal();
-            const paid = parseFloat(formData.paidAmount) || 0;
+            const paid = Number.parseFloat(formData.paidAmount) || 0;
             let computedStatus = formData.status || 'Sent';
 
             if (paid >= total && total > 0) {
@@ -234,8 +234,8 @@ const Invoices = () => {
             const sanitizedItems = formData.items.map(item => {
                 const itemCopy = {
                     description: item.serviceName || item.description || 'Custom Service Item',
-                    quantity: parseFloat(item.quantity) || 1,
-                    price: parseFloat(item.price) || 0
+                    quantity: Number.parseFloat(item.quantity) || 1,
+                    price: Number.parseFloat(item.price) || 0
                 };
                 if (item.productId && typeof item.productId === 'string' && item.productId.length === 24) {
                     itemCopy.productId = item.productId;
@@ -261,7 +261,7 @@ const Invoices = () => {
             }
             setIsDrawerOpen(false);
             resetForm();
-            fetchData();
+            void fetchData();
         } catch (err) {
             toast.error("Error saving invoice");
         } finally {
@@ -274,7 +274,7 @@ const Invoices = () => {
             await axios.delete(`/api/invoices/${showDeleteConfirm._id}`);
             toast.success("Invoice record deleted.");
             setShowDeleteConfirm(null);
-            fetchData();
+            void fetchData();
         } catch (err) {
             toast.error("Error deleting invoice");
         }
@@ -293,8 +293,8 @@ const Invoices = () => {
         e.preventDefault();
         if (!paymentModalInvoice) return;
 
-        const payVal = parseFloat(partialPayAmount);
-        if (isNaN(payVal) || payVal <= 0) {
+        const payVal = Number.parseFloat(partialPayAmount);
+        if (Number.isNaN(payVal) || payVal <= 0) {
             toast.error("Please enter a valid payment amount greater than 0.");
             return;
         }
@@ -324,7 +324,7 @@ const Invoices = () => {
             }
 
             setPaymentModalInvoice(null);
-            fetchData();
+            void fetchData();
         } catch (err) {
             console.error("Payment error:", err);
             toast.error(err.response?.data?.message || "Payment processing failed.");
@@ -339,7 +339,7 @@ const Invoices = () => {
             const res = await axios.post(`/api/invoices/${invoice._id}/send`);
             if (res.data.success) {
                 toast.success("Invoice email sent successfully!", { id: loadingToast });
-                fetchData();
+                void fetchData();
             } else {
                 toast.error(res.data.message || "Failed to send invoice email.", { id: loadingToast });
             }
@@ -818,8 +818,9 @@ const Invoices = () => {
 
                             <form onSubmit={handleProcessPayment} className="space-y-4">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Payment Amount ($) <span className="text-rose-500">*</span></label>
+                                    <label htmlFor="invoice-payment-amount" className="block text-xs font-bold text-slate-700 mb-1.5">Payment Amount ($) <span className="text-rose-500">*</span></label>
                                     <input 
+                                        id="invoice-payment-amount"
                                         required
                                         type="number" 
                                         step="any"
@@ -836,10 +837,10 @@ const Invoices = () => {
                                 {(() => {
                                     const currentPaid = paymentModalInvoice.paidAmount || (paymentModalInvoice.status === 'Paid' ? paymentModalInvoice.totalAmount : 0);
                                     const remaining = Math.max(0, (paymentModalInvoice.totalAmount || 0) - currentPaid);
-                                    const currentVal = parseFloat(partialPayAmount) || 0;
-                                    const val25 = parseFloat((remaining * 0.25).toFixed(2));
-                                    const val50 = parseFloat((remaining * 0.50).toFixed(2));
-                                    const valFull = parseFloat(remaining.toFixed(2));
+                                    const currentVal = Number.parseFloat(partialPayAmount) || 0;
+                                    const val25 = Number.parseFloat((remaining * 0.25).toFixed(2));
+                                    const val50 = Number.parseFloat((remaining * 0.50).toFixed(2));
+                                    const valFull = Number.parseFloat(remaining.toFixed(2));
 
                                     const is25 = Math.abs(currentVal - val25) < 0.02 && val25 > 0;
                                     const is50 = Math.abs(currentVal - val50) < 0.02 && val50 > 0;
@@ -847,7 +848,7 @@ const Invoices = () => {
 
                                     return (
                                         <div className="space-y-1.5">
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Quick Presets</label>
+                                            <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Quick Presets</span>
                                             <div className="grid grid-cols-3 gap-2">
                                                 <button 
                                                     type="button"
@@ -931,8 +932,9 @@ const Invoices = () => {
                             <div className="flex-1 overflow-y-auto p-6 space-y-6">
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-slate-700">Client Selection <span className="text-rose-500">*</span></label>
+                                        <label htmlFor="invoice-customer" className="text-xs font-bold text-slate-700">Client Selection <span className="text-rose-500">*</span></label>
                                         <select 
+                                            id="invoice-customer"
                                             className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-900 outline-none text-xs font-bold text-slate-900 transition-all shadow-2xs"
                                             value={formData.customerId}
                                             onChange={handleCustomerChange}
@@ -943,8 +945,9 @@ const Invoices = () => {
                                     </div>
 
                                     <div className="space-y-1.5">
-                                       <label className="text-xs font-bold text-slate-700">Due Date <span className="text-rose-500">*</span></label>
+                                       <label htmlFor="invoice-due-date" className="text-xs font-bold text-slate-700">Due Date <span className="text-rose-500">*</span></label>
                                        <input 
+                                           id="invoice-due-date"
                                            type="date" 
                                            required
                                            min={new Date().toISOString().split('T')[0]}
@@ -960,9 +963,9 @@ const Invoices = () => {
                                    {Boolean(formData.customerId) && clientOpps.length > 0 && (
                                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
                                            <div className="flex items-center justify-between">
-                                               <label className="text-[10px] font-extrabold text-slate-900 uppercase tracking-wider block">
+                                               <span className="text-[10px] font-extrabold text-slate-900 uppercase tracking-wider block">
                                                    Select Inquired Service(s) to Include in Invoice ({selectedOppIds.length} of {clientOpps.length} Selected)
-                                               </label>
+                                               </span>
                                            </div>
                                            <div className="space-y-2">
                                                {clientOpps.map(opp => {
@@ -970,7 +973,15 @@ const Invoices = () => {
                                                    return (
                                                        <div 
                                                            key={opp._id} 
+                                                           role="button"
+                                                           tabIndex={0}
                                                            onClick={() => toggleOpportunitySelection(opp)}
+                                                           onKeyDown={(e) => {
+                                                               if (e.key === 'Enter' || e.key === ' ') {
+                                                                   e.preventDefault();
+                                                                   toggleOpportunitySelection(opp);
+                                                               }
+                                                           }}
                                                            className={`flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer ${
                                                                isChecked 
                                                                    ? 'bg-white border-slate-900 shadow-2xs' 
@@ -1002,15 +1013,16 @@ const Invoices = () => {
                                    )}
 
                                    <div className="pb-1 border-b border-slate-100">
-                                       <label className="text-xs font-extrabold text-slate-900">Invoiced Services & Billing Items ({formData.items.length})</label>
+                                       <span className="text-xs font-extrabold text-slate-900">Invoiced Services & Billing Items ({formData.items.length})</span>
                                    </div>
 
                                    {formData.items.map((item, index) => (
                                        <div key={index} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
                                            <div className="grid grid-cols-12 gap-3 items-center">
                                                <div className="col-span-8">
-                                                   <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Inquired Service Title</label>
+                                                   <label htmlFor={`invoice-item-title-${index}`} className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Inquired Service Title</label>
                                                    <input 
+                                                       id={`invoice-item-title-${index}`}
                                                        type="text"
                                                        placeholder="Service Title..."
                                                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-extrabold bg-slate-50 focus:bg-white focus:border-slate-900 text-slate-900 outline-none transition-all"
@@ -1024,8 +1036,9 @@ const Invoices = () => {
                                                    />
                                                </div>
                                                <div className="col-span-4">
-                                                   <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Price ($)</label>
+                                                   <label htmlFor={`invoice-item-price-${index}`} className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Price ($)</label>
                                                    <input 
+                                                       id={`invoice-item-price-${index}`}
                                                        type="number" 
                                                        step="any"
                                                        placeholder="0.00"
@@ -1033,7 +1046,7 @@ const Invoices = () => {
                                                        value={item.price || ''}
                                                        onChange={(e) => {
                                                            const newItems = [...formData.items];
-                                                           newItems[index].price = parseFloat(e.target.value) || 0;
+                                                           newItems[index].price = Number.parseFloat(e.target.value) || 0;
                                                            setFormData({ ...formData, items: newItems });
                                                        }}
                                                    />

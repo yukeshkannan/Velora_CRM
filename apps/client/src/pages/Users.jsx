@@ -46,7 +46,7 @@ const Users = () => {
   const { user: currentUser } = useAuth(); 
 
   useEffect(() => {
-    fetchUsers();
+    void fetchUsers();
   }, []);
 
   const fetchUsers = async () => {
@@ -164,7 +164,7 @@ const Users = () => {
       });
       setIsDrawerOpen(false);
       setEditingUser(null);
-      fetchUsers(); 
+      void fetchUsers(); 
     } catch (err) {
       setError(err.response?.data?.message || (editingUser ? 'Failed to update user' : 'Failed to create user'));
     }
@@ -277,7 +277,7 @@ const Users = () => {
                     {u.salary?.base ? `₹${u.salary.base.toLocaleString()}` : '₹0'}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <div role="presentation" className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <button 
                         onClick={() => handleEdit(u)} 
                         className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
@@ -335,21 +335,22 @@ const Users = () => {
                       
                       <form id="userForm" onSubmit={handleSubmit} className="flex flex-col gap-6">
                           <div>
-                              <label className="block mb-2 font-semibold text-slate-700">Full Name</label>
-                              <input required type="text" name="name" value={formData.name} onChange={handleChange} 
+                              <label htmlFor="user-name" className="block mb-2 font-semibold text-slate-700">Full Name</label>
+                              <input id="user-name" required type="text" name="name" value={formData.name} onChange={handleChange} 
                               className="w-full p-3 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all" />
                           </div>
 
                           <div>
-                              <label className="block mb-2 font-semibold text-slate-700">Email Address</label>
-                              <input required type="email" name="email" value={formData.email} onChange={handleChange}
+                              <label htmlFor="user-email" className="block mb-2 font-semibold text-slate-700">Email Address</label>
+                              <input id="user-email" required type="email" name="email" value={formData.email} onChange={handleChange}
                               className="w-full p-3 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all" />
                           </div>
 
                           <div>
-                              <label className="block mb-2 font-semibold text-slate-700">Password {editingUser && <span className="text-xs font-normal text-slate-400 ml-1">(Leave blank to keep current)</span>}</label>
+                              <label htmlFor="user-password" className="block mb-2 font-semibold text-slate-700">Password {editingUser && <span className="text-xs font-normal text-slate-400 ml-1">(Leave blank to keep current)</span>}</label>
                               <div className="relative">
                               <input 
+                                  id="user-password"
                                   required={!editingUser} // Only required for new users
                                   type={showPassword ? "text" : "password"} 
                                   name="password" 
@@ -369,8 +370,8 @@ const Users = () => {
 
                           <div className="grid grid-cols-2 gap-6">
                               <div>
-                                  <label className="block mb-2 font-semibold text-slate-700">Role</label>
-                                  <select name="role" value={formData.role} onChange={handleChange}
+                                  <label htmlFor="user-role" className="block mb-2 font-semibold text-slate-700">Role</label>
+                                  <select id="user-role" name="role" value={formData.role} onChange={handleChange}
                                       className="w-full p-3 rounded-lg border border-slate-200 focus:border-slate-900 outline-none transition-all bg-white cursor-pointer text-xs font-extrabold text-slate-900">
                                       <option value="Employee">Employee</option>
                                       <option value="Sales">Sales</option>
@@ -380,8 +381,8 @@ const Users = () => {
                               </div>
 
                               <div>
-                                  <label className="block mb-2 font-semibold text-slate-700">Department</label>
-                                  <select name="department" value={formData.department} onChange={handleChange}
+                                  <label htmlFor="user-department" className="block mb-2 font-semibold text-slate-700">Department</label>
+                                  <select id="user-department" name="department" value={formData.department} onChange={handleChange}
                                       className="w-full p-3 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-white cursor-pointer">
                                       {depts.map((d, i) => (
                                           <option key={i} value={d}>{d}</option>
@@ -391,8 +392,8 @@ const Users = () => {
                           </div>
 
                           <div>
-                              <label className="block mb-2 font-semibold text-slate-700">Designation</label>
-                              <select name="designation" value={formData.designation} onChange={handleChange}
+                              <label htmlFor="user-designation" className="block mb-2 font-semibold text-slate-700">Designation</label>
+                              <select id="user-designation" name="designation" value={formData.designation} onChange={handleChange}
                                   className="w-full p-3 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-white cursor-pointer">
                                   {desigs.map((d, i) => (
                                       <option key={i} value={d}>{d}</option>
@@ -401,10 +402,11 @@ const Users = () => {
                           </div>
 
                            <div>
-                              <label className="block mb-2 font-semibold text-slate-700">
+                              <label htmlFor="user-base-salary" className="block mb-2 font-semibold text-slate-700">
                                 Base Salary (₹) {formData.role !== 'Client' && <span className="text-rose-500">*</span>}
                               </label>
                               <input 
+                                id="user-base-salary"
                                 type="number" 
                                 name="baseSalary" 
                                 required={formData.role !== 'Client'}

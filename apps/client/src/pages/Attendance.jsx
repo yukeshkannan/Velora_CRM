@@ -79,22 +79,22 @@ const Attendance = () => {
             setLoading(false);
             return;
         }
-        fetchAttendance();
-        fetchLeaves();
+        void fetchAttendance();
+        void fetchLeaves();
         
         let interval;
         const handleVisibilityChange = () => {
             if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-                fetchAttendance();
-                fetchLeaves();
+                void fetchAttendance();
+                void fetchLeaves();
             }
         };
 
         if (isManager) {
             interval = setInterval(() => {
                 if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-                    fetchAttendance();
-                    fetchLeaves();
+                    void fetchAttendance();
+                    void fetchLeaves();
                 }
             }, 15000);
             if (typeof document !== 'undefined') {
@@ -130,7 +130,7 @@ const Attendance = () => {
                 reviewedBy: user?.id || user?._id
             });
             toast.success(`Leave request status updated to ${status}`);
-            fetchLeaves();
+            void fetchLeaves();
         } catch (err) {
             console.error("Update leave error:", err);
             toast.error(err.response?.data?.message || 'Failed to update leave status');
@@ -153,11 +153,11 @@ const Attendance = () => {
             if (showDeleteConfirm.type === 'leave') {
                 await axios.delete(`/api/leave/${showDeleteConfirm.id}`);
                 toast.success('Leave request deleted successfully');
-                fetchLeaves();
+                void fetchLeaves();
             } else if (showDeleteConfirm.type === 'session') {
                 await axios.delete(`/api/attendance/${showDeleteConfirm.id}`);
                 toast.success('Session deleted successfully');
-                fetchAttendance();
+                void fetchAttendance();
             }
             setShowDeleteConfirm(null);
         } catch (err) {
@@ -218,7 +218,7 @@ const Attendance = () => {
 
                 const activeOrCompleted = staffData.filter(r => r.totalHours || (!r.checkOut && new Date(r.date).toDateString() === new Date().toDateString()));
                 const totalHrs = activeOrCompleted.reduce((sum, r) => {
-                    if (r.totalHours) return sum + parseFloat(r.totalHours);
+                    if (r.totalHours) return sum + Number.parseFloat(r.totalHours);
                     const elapsed = (Date.now() - new Date(r.checkIn)) / (1000 * 60 * 60);
                     return sum + Math.max(0, elapsed);
                 }, 0);
@@ -291,7 +291,7 @@ const Attendance = () => {
             const todayStr = new Date().toDateString();
             if (new Date(record.date).toDateString() === todayStr) {
                 if (record.totalHours) {
-                    groups[uId].totalHoursToday += parseFloat(record.totalHours);
+                    groups[uId].totalHoursToday += Number.parseFloat(record.totalHours);
                 } else if (!record.checkOut) {
                     const elapsed = (Date.now() - new Date(record.checkIn)) / (1000 * 60 * 60);
                     groups[uId].totalHoursToday += Math.max(0, elapsed);
@@ -353,7 +353,7 @@ const Attendance = () => {
 
             const totalHoursFiltered = filteredHistory.reduce((sum, r) => {
                 if (r.totalHours) {
-                    return sum + parseFloat(r.totalHours);
+                    return sum + Number.parseFloat(r.totalHours);
                 } else if (!r.checkOut && new Date(r.date).toDateString() === new Date().toDateString()) {
                     const elapsed = (Date.now() - new Date(r.checkIn)) / (1000 * 60 * 60);
                     return sum + Math.max(0, elapsed);
@@ -433,8 +433,9 @@ const Attendance = () => {
                                 </div>
 
                                 <div className="flex items-center gap-3 self-end sm:self-auto">
-                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Filter Month:</label>
+                                    <label htmlFor="attendance-month-filter" className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Filter Month:</label>
                                     <select 
+                                        id="attendance-month-filter"
                                         value={selectedMonthFilter} 
                                         onChange={(e) => setSelectedMonthFilter(e.target.value)}
                                         className="px-3.5 py-2 rounded-xl border border-slate-200 outline-none focus:border-slate-900 bg-slate-50 font-bold text-slate-900 text-xs cursor-pointer"
@@ -542,8 +543,8 @@ const Attendance = () => {
                     isOpen={isLeaveModalOpen} 
                     onClose={() => setIsLeaveModalOpen(false)}
                     onSuccess={() => {
-                        fetchLeaves();
-                        fetchAttendance();
+                        void fetchLeaves();
+                        void fetchAttendance();
                     }}
                 />
 
@@ -1034,8 +1035,8 @@ const Attendance = () => {
                 isOpen={isLeaveModalOpen} 
                 onClose={() => setIsLeaveModalOpen(false)}
                 onSuccess={() => {
-                    fetchLeaves();
-                    fetchAttendance();
+                    void fetchLeaves();
+                    void fetchAttendance();
                 }}
             />
 

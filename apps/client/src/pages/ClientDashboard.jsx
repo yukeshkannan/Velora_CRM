@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ActionCard from '../components/ActionCard';
 import toast from 'react-hot-toast';
 
 const ClientDashboard = () => {
@@ -94,7 +95,7 @@ const ClientDashboard = () => {
             }
         };
 
-        fetchDashboardData();
+        void fetchDashboardData();
     }, [user]);
 
     const handleExport = () => {
@@ -119,7 +120,7 @@ const ClientDashboard = () => {
     const totalInvoiced = clientData.invoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
     const totalPaid = clientData.invoices.reduce((sum, inv) => {
         if (inv.status === 'Paid') return sum + (inv.totalAmount || 0);
-        return sum + (parseFloat(inv.paidAmount) || 0);
+        return sum + (Number.parseFloat(inv.paidAmount) || 0);
     }, 0);
     const pendingBalance = Math.max(0, totalInvoiced - totalPaid);
     const openTicketsCount = clientData.tickets.filter(t => t.status !== 'Closed' && t.status !== 'Resolved').length;
@@ -422,7 +423,7 @@ const ClientDashboard = () => {
 };
 
 const KpiCard = ({ title, value, icon, sub, badge, onClick }) => (
-    <div 
+    <ActionCard
         onClick={onClick}
         className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all cursor-pointer group flex items-center justify-between min-w-0"
     >
@@ -441,7 +442,7 @@ const KpiCard = ({ title, value, icon, sub, badge, onClick }) => (
         <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200/60 flex items-center justify-center font-bold group-hover:scale-105 transition-transform shrink-0">
             {icon}
         </div>
-    </div>
+    </ActionCard>
 );
 
 const EngagementsView = ({ projects, selectedProject, setSelectedProject }) => {
@@ -476,9 +477,9 @@ const EngagementsView = ({ projects, selectedProject, setSelectedProject }) => {
                                 : (modules.length > 0 ? Math.round((completedCount / modules.length) * 100) : (proj.stage === 'In Execution' ? 50 : 10));
                             
                             return (
-                                <div 
-                                    key={proj._id} 
-                                    onClick={() => setSelectedProject(proj)} 
+                                <ActionCard
+                                    key={proj._id}
+                                    onClick={() => setSelectedProject(proj)}
                                     className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200/60 hover:border-slate-300 hover:bg-slate-100/50 transition-all cursor-pointer group space-y-3"
                                 >
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -506,7 +507,7 @@ const EngagementsView = ({ projects, selectedProject, setSelectedProject }) => {
                                     <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
                                         <div className="h-full bg-slate-900 rounded-full transition-all duration-500" style={{ width: `${progKey}%` }}></div>
                                     </div>
-                                </div>
+                                </ActionCard>
                             );
                         })
                     )}

@@ -50,7 +50,7 @@ const Tasks = () => {
     const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
-        fetchData();
+        void fetchData();
     }, []);
 
     const fetchData = async () => {
@@ -146,7 +146,7 @@ const Tasks = () => {
                 toast.success("Task created successfully!");
             }
             
-            fetchData();
+            void fetchData();
             handleCloseDrawer();
         } catch (err) {
             console.error("Failed to save task", err);
@@ -309,15 +309,15 @@ const Tasks = () => {
     // Helper to generate valid-looking ObjectIds for client-side rescue
     // Moved to top-level of component scope to ensure availability
     const generateFakeObjectId = () => {
-        const timestamp = (new Date().getTime() / 1000 | 0).toString(16);
-        return timestamp + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, () => (Math.random() * 16 | 0).toString(16)).toLowerCase();
+        const timestamp = Math.trunc(new Date().getTime() / 1000).toString(16);
+        return timestamp + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, () => Math.trunc(Math.random() * 16).toString(16)).toLowerCase();
     };
 
     // LOCAL STATE UPDATE & MODULE MANAGEMENT
     const handleAddModule = () => {
         if (!viewingProject) return;
         const newMod = {
-            _id: (new Date().getTime() / 1000 | 0).toString(16) + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, () => (Math.random() * 16 | 0).toString(16)).toLowerCase(),
+            _id: Math.trunc(new Date().getTime() / 1000).toString(16) + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, () => Math.trunc(Math.random() * 16).toString(16)).toLowerCase(),
             name: '',
             status: 'Pending',
             clientStatus: 'Pending'
@@ -373,7 +373,7 @@ const Tasks = () => {
             if (res.status === 200) {
                 toast.success("Project details & modules saved successfully!");
                 setHasUnsavedChanges(false);
-                fetchData();
+                void fetchData();
                 handleCloseDrawer();
             }
         } catch (err) {
@@ -396,11 +396,19 @@ const Tasks = () => {
     // Card Renderer for Kanban
     const renderCard = (task) => (
         <div 
+            role="button"
+            tabIndex={0}
             onClick={(e) => {
                 if (!e.defaultPrevented) {
                     handleEdit(task);
                 }
             }} 
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleEdit(task);
+                }
+            }}
             className="cursor-pointer relative z-10 space-y-3"
         >
              <div className="flex justify-between items-center gap-2">
@@ -702,8 +710,9 @@ const Tasks = () => {
                         <div className="flex-1 overflow-y-auto p-8">
                             <form id="taskForm" onSubmit={handleSubmit} className="space-y-5">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Task Title <span className="text-red-500">*</span></label>
+                                    <label htmlFor="task-title" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Task Title <span className="text-red-500">*</span></label>
                                     <input 
+                                        id="task-title"
                                         required
                                         type="text" 
                                         placeholder="e.g. Call Client about Proposal"
@@ -715,8 +724,9 @@ const Tasks = () => {
 
                                 <div className="grid grid-cols-2 gap-5">
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Type</label>
+                                        <label htmlFor="task-type" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Type</label>
                                         <select 
+                                            id="task-type"
                                             value={formData.type} 
                                             onChange={e => setFormData({...formData, type: e.target.value})}
                                             className="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500 text-sm font-medium cursor-pointer"
@@ -728,8 +738,9 @@ const Tasks = () => {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Priority</label>
+                                        <label htmlFor="task-priority" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Priority</label>
                                         <select 
+                                            id="task-priority"
                                             value={formData.priority} 
                                             onChange={e => setFormData({...formData, priority: e.target.value})}
                                             className="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500 text-sm font-medium cursor-pointer"
@@ -743,8 +754,9 @@ const Tasks = () => {
 
                                 <div className="grid grid-cols-2 gap-5">
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Status</label>
+                                        <label htmlFor="task-status" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Status</label>
                                         <select 
+                                            id="task-status"
                                             value={formData.status} 
                                             onChange={e => setFormData({...formData, status: e.target.value})}
                                             className="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500 text-sm font-medium cursor-pointer"
@@ -755,8 +767,9 @@ const Tasks = () => {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Due Date</label>
+                                        <label htmlFor="task-due-date" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Due Date</label>
                                         <input 
+                                            id="task-due-date"
                                             type="date" 
                                             min={new Date().toISOString().split('T')[0]}
                                             value={formData.dueDate}
@@ -767,9 +780,10 @@ const Tasks = () => {
                                 </div>
                                 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Assign To</label>
+                                    <label htmlFor="task-assignee" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Assign To</label>
                                     <div className="relative">
                                         <select 
+                                            id="task-assignee"
                                             value={formData.assignedTo} 
                                             onChange={e => setFormData({...formData, assignedTo: e.target.value})}
                                             className="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500 appearance-none text-sm font-medium cursor-pointer"
@@ -783,9 +797,10 @@ const Tasks = () => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Client / Project Context</label>
+                                    <label htmlFor="task-contact" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Client / Project Context</label>
                                     <div className="relative">
                                         <select 
+                                            id="task-contact"
                                             value={formData.contactId} 
                                             onChange={e => setFormData({...formData, contactId: e.target.value})}
                                             className="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500 appearance-none text-sm font-medium cursor-pointer"
@@ -799,8 +814,9 @@ const Tasks = () => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Description</label>
+                                    <label htmlFor="task-description" className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Description</label>
                                     <textarea 
+                                        id="task-description"
                                         rows="4"
                                         value={formData.description} 
                                         onChange={e => setFormData({...formData, description: e.target.value})}
@@ -838,7 +854,7 @@ const Tasks = () => {
             {/* Project Detail Drawer */}
             {viewingProject && (
                  <>
-                <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40" onClick={handleCloseDrawer} />
+                <div role="presentation" className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40" onClick={handleCloseDrawer} />
                 <div className="fixed top-0 right-0 bottom-0 w-full sm:w-[620px] bg-white z-50 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 font-sans">
                     
                     {/* Header */}
@@ -868,9 +884,15 @@ const Tasks = () => {
                          {/* Assigned Employee & Priority Information */}
                          <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 space-y-4">
                              <div className="flex items-center justify-between">
-                                 <label className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                                     <UserIcon size={14} className="text-slate-500" /> Assigned Representative
-                                 </label>
+                                 {canManageTasks ? (
+                                     <label htmlFor="proj-assigned-to" className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                         <UserIcon size={14} className="text-slate-500" /> Assigned Representative
+                                     </label>
+                                 ) : (
+                                     <span className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                         <UserIcon size={14} className="text-slate-500" /> Assigned Representative
+                                     </span>
+                                 )}
                                  <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
                                      Owner / Engineer
                                  </span>
@@ -878,6 +900,7 @@ const Tasks = () => {
 
                              {canManageTasks ? (
                                  <select 
+                                     id="proj-assigned-to"
                                      value={typeof viewingProject.assignedTo === 'object' ? viewingProject.assignedTo?._id : (viewingProject.assignedTo || '')}
                                      onChange={(e) => {
                                          setViewingProject({ ...viewingProject, assignedTo: e.target.value });
@@ -914,7 +937,7 @@ const Tasks = () => {
 
                              {/* Priority Selector */}
                              <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between">
-                                 <label className="text-xs font-black text-slate-700 uppercase tracking-wider">Priority Level</label>
+                                 <span className="text-xs font-black text-slate-700 uppercase tracking-wider">Priority Level</span>
                                  <div className="flex items-center gap-1.5">
                                      {['Low', 'Medium', 'High'].map(p => (
                                          <button
@@ -940,9 +963,9 @@ const Tasks = () => {
                          {/* Project Task Status Selector */}
                          <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 space-y-3">
                              <div className="flex items-center justify-between">
-                                 <label className="text-xs font-black text-slate-700 uppercase tracking-wider">
+                                 <span className="text-xs font-black text-slate-700 uppercase tracking-wider">
                                      Overall Execution Status
-                                 </label>
+                                 </span>
                                  <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-900 text-white uppercase">
                                      {viewingProject.employeeTaskStatus || viewingProject.status || 'Pending'}
                                  </span>

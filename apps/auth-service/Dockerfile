@@ -19,7 +19,8 @@ FROM node:18-alpine
 WORKDIR /app
 
 # Copy all node_modules and code from builder
-COPY --from=builder /app /app
+COPY --from=builder --chown=node:node /app /app
+USER node
 
 WORKDIR /app/apps/auth-service
 EXPOSE 5001

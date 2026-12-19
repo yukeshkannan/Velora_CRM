@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { sendOTPEmail } = require('../utils/emailService');
@@ -250,7 +251,7 @@ exports.forgotPassword = async (req, res) => {
       return formatResponse(res, 200, 'If this email is registered, a password reset code has been sent');
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
     user.resetPasswordOtp = otp;
     user.resetPasswordExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
     await user.save();

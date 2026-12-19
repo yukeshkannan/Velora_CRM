@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { correlationLogger } = require('../../packages/utils');
+const { correlationLogger, getCorsOptions } = require('../../packages/utils');
 const { connectDB } = require('../../packages/database');
 const startUserEventConsumer = require('./jobs/userEventConsumer');
 
@@ -12,10 +12,11 @@ require('./models/Payroll');
 require('./models/Leave');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5012; 
 
 // Middleware
-app.use(cors());
+app.use(cors(getCorsOptions()));
 app.use(express.json());
 app.use(correlationLogger('HR-Service'));
 
@@ -39,4 +40,6 @@ const startServer = async () => {
     }
 };
 
-startServer();
+startServer().catch((err) => {
+    console.error('[HR-Service] Unexpected startup error:', err);
+});

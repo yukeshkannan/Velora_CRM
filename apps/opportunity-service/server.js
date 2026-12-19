@@ -5,13 +5,14 @@ const { connectDB } = require('../../packages/database');
 // Opportunity Service Entrypoint
 const opportunityRoutes = require('./routes/opportunityRoutes');
 
-const { correlationLogger } = require('../../packages/utils');
+const { correlationLogger, getCorsOptions } = require('../../packages/utils');
 
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json());
-app.use(cors());
+app.use(cors(getCorsOptions()));
 app.use(correlationLogger('Opportunity-Service'));
 
 app.use('/api/opportunities', opportunityRoutes);
@@ -29,4 +30,6 @@ const startServer = async () => {
 };
 
 // Opportunity Service Entrypoint - Reloaded v2
-startServer();
+startServer().catch((err) => {
+    console.error('[Opportunity-Service] Unexpected startup error:', err);
+});

@@ -12,9 +12,9 @@ const startEmailConsumer = async () => {
     await channel.assertQueue(queueName, { durable: true });
     console.log(`[Notification Service] Listening for email notifications on queue "${queueName}"`);
     
-    channel.prefetch(1);
+    await channel.prefetch(1);
     
-    channel.consume(queueName, async (msg) => {
+    await channel.consume(queueName, async (msg) => {
       if (msg !== null) {
         try {
           const { to, subject, message } = JSON.parse(msg.content.toString());

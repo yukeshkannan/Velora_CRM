@@ -4,13 +4,14 @@ const cors = require('cors');
 const { connectDB } = require('../../packages/database');
 const ticketRoutes = require('./routes/ticketRoutes');
 
-const { correlationLogger } = require('../../packages/utils');
+const { correlationLogger, getCorsOptions } = require('../../packages/utils');
 
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json());
-app.use(cors());
+app.use(cors(getCorsOptions()));
 app.use(correlationLogger('Ticket-Service'));
 app.use('/api/tickets', ticketRoutes);
 
@@ -26,4 +27,6 @@ const startServer = async () => {
     }
 };
 
-startServer();
+startServer().catch((err) => {
+    console.error('[Ticket-Service] Unexpected startup error:', err);
+});

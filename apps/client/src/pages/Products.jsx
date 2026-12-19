@@ -31,7 +31,7 @@ const Products = () => {
     });
 
     useEffect(() => {
-        fetchProducts();
+        void fetchProducts();
     }, []);
 
     useEffect(() => {
@@ -134,7 +134,7 @@ const Products = () => {
             setFormData({ name: '', sku: '', price: '', category: 'CRM Services', description: '', stock: 0, image: '' });
             setIsDrawerOpen(false);
             setEditingProduct(null);
-            fetchProducts();
+            void fetchProducts();
         } catch (err) {
             console.error("Failed to save product", err);
             if (err.response?.data?.error) {
@@ -383,8 +383,9 @@ const Products = () => {
                             <div className="flex-1 overflow-y-auto p-8">
                                 <form id="productForm" onSubmit={handleSubmit} className="space-y-8">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Product Identity</label>
+                                        <label htmlFor="product-name" className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Product Identity</label>
                                         <input 
+                                            id="product-name"
                                             required 
                                             type="text" 
                                             name="name" 
@@ -396,8 +397,9 @@ const Products = () => {
                                     </div>
                                     
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Image URL</label>
+                                        <label htmlFor="product-image" className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Image URL</label>
                                         <input 
+                                            id="product-image"
                                             type="url" 
                                             name="image" 
                                             value={formData.image} 
@@ -414,8 +416,9 @@ const Products = () => {
 
                                     <div className="grid grid-cols-2 gap-6">
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">SKU Reference</label>
+                                            <label htmlFor="product-sku" className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">SKU Reference</label>
                                             <input 
+                                                id="product-sku"
                                                 required 
                                                 type="text" 
                                                 name="sku" 
@@ -426,8 +429,9 @@ const Products = () => {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Category</label>
+                                            <label htmlFor="product-category" className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Category</label>
                                             <select 
+                                                id="product-category"
                                                 name="category" 
                                                 value={formData.category} 
                                                 onChange={handleChange}
@@ -439,10 +443,11 @@ const Products = () => {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Service Fee ($)</label>
+                                        <label htmlFor="product-price" className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Service Fee ($)</label>
                                         <div className="relative">
                                             <span className="absolute left-5 top-1/2 -translate-y-1/2 text-stone-400 font-black">$</span>
                                             <input 
+                                                id="product-price"
                                                 required 
                                                 type="number" 
                                                 name="price" 
@@ -457,8 +462,9 @@ const Products = () => {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Description</label>
+                                        <label htmlFor="product-description" className="text-[10px] font-black text-stone-400 uppercase tracking-widest ml-1">Description</label>
                                         <textarea 
+                                            id="product-description"
                                             name="description" 
                                             value={formData.description} 
                                             onChange={handleChange} 

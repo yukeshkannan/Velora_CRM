@@ -27,7 +27,7 @@ const Payments = () => {
     });
 
     useEffect(() => {
-        fetchData();
+        void fetchData();
     }, []);
 
     const fetchData = async () => {
@@ -80,7 +80,7 @@ const Payments = () => {
         e.preventDefault();
         try {
             await axios.post('/api/payments', formData);
-            fetchData();
+            void fetchData();
             setIsDrawerOpen(false);
             setFormData({
                 invoiceId: '',
@@ -208,6 +208,7 @@ const Payments = () => {
             {isDrawerOpen && (
                 <>
                     <div 
+                        role="presentation"
                         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 40 }} 
                         onClick={() => setIsDrawerOpen(false)}
                     />
@@ -224,8 +225,9 @@ const Payments = () => {
                         <form onSubmit={handleSubmit} style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                             
                             <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Select Invoice</label>
+                                <label htmlFor="payment-invoice" style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Select Invoice</label>
                                 <select 
+                                    id="payment-invoice"
                                     required 
                                     value={formData.invoiceId}
                                     onChange={handleInvoiceChange}
@@ -242,8 +244,9 @@ const Payments = () => {
 
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                                 <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Amount Received ($)</label>
+                                    <label htmlFor="payment-amount" style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Amount Received ($)</label>
                                     <input 
+                                        id="payment-amount"
                                         required type="number" step="0.01"
                                         value={formData.amount}
                                         onChange={e => setFormData({...formData, amount: e.target.value})}
@@ -251,8 +254,9 @@ const Payments = () => {
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Payment Date</label>
+                                    <label htmlFor="payment-date" style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Payment Date</label>
                                     <input 
+                                        id="payment-date"
                                         required type="date"
                                         min={new Date().toISOString().split('T')[0]}
                                         value={formData.date}
@@ -263,8 +267,9 @@ const Payments = () => {
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Payment Method</label>
+                                <label htmlFor="payment-method" style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Payment Method</label>
                                 <select 
+                                    id="payment-method"
                                     value={formData.method}
                                     onChange={e => setFormData({...formData, method: e.target.value})}
                                     style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
@@ -279,8 +284,9 @@ const Payments = () => {
                             </div>
 
                              <div>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Reference / Notes</label>
+                                <label htmlFor="payment-notes" style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Reference / Notes</label>
                                 <textarea 
+                                    id="payment-notes"
                                     rows="3"
                                     value={formData.notes}
                                     onChange={e => setFormData({...formData, notes: e.target.value})}
